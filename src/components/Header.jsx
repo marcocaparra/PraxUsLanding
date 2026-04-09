@@ -18,10 +18,6 @@ export function Header() {
           </div>
         </a>
 
-        <span className="font-inter hidden text-sm font-medium uppercase tracking-[0.14em] text-[#7080a3] md:inline-flex">
-          A COBRANÇA QUE APRENDE E ENTENDE
-        </span>
-
         <a
           className="animated-nav-cta hidden rounded-full px-5 py-3 font-inter text-sm font-medium uppercase tracking-[0.08em] !text-[#ffffff] shadow-[0_16px_40px_rgba(68,49,160,0.28)] transition duration-300 ease-out hover:-translate-y-0.5 hover:brightness-[1.03] md:inline-flex md:px-6"
           href="#execucao"
