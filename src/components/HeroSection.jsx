@@ -149,13 +149,13 @@ export function HeroSection({
         <div className="flex flex-col gap-2 px-1 text-xs font-medium text-[#6c7694] sm:flex-row sm:items-center sm:justify-between">
           <p>PraxUs AI. Cobrança adaptativa, preditiva e automatizada para operações de alta exigência.</p>
           <a
-            className="dashboard-link-cta inline-flex items-center gap-2 font-inter text-sm font-medium"
+            className="dashboard-link-cta dashboard-link-button inline-flex items-center gap-2 font-inter text-sm font-medium text-white"
             href="https://dashboard.praxusai.vercel.app"
             rel="noreferrer"
             target="_blank"
           >
-            <span className="animated-link-gradient">Ir para o dashboard</span>
-            <svg className="h-4 w-4 text-[#6a58cd]" fill="none" viewBox="0 0 24 24">
+            <span>Ir para o dashboard</span>
+            <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
               <path d="M5 12h12M13 6l6 6-6 6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
             </svg>
           </a>
