@@ -7,7 +7,8 @@ const N8N_CHAT_WEBHOOK_URL = 'https://n8n.bracoresystems.com/webhook/chat';
 
 const clientProfiles = [
   {
-    id: 'gabriela',
+    id: 1,
+    sessionId: 1001,
     name: 'Gabriela',
     profileLabel: 'confusa',
     age: 42,
@@ -17,7 +18,8 @@ const clientProfiles = [
       'Você está simulando a Gabriela. Ela tem uma dívida de R$ 4.800 com 21 dias de atraso. Posso começar essa conversa como se estivéssemos em um aplicativo de mensagem.',
   },
   {
-    id: 'mauricio',
+    id: 2,
+    sessionId: 1003,
     name: 'Maurício',
     profileLabel: 'evasivo',
     age: 51,
@@ -27,7 +29,8 @@ const clientProfiles = [
       'Você está simulando o Maurício. Ele tem uma dívida de R$ 12.720 com 63 dias de atraso. Posso seguir essa conversa como se estivéssemos em um canal como WhatsApp ou Telegram.',
   },
   {
-    id: 'jackeline',
+    id: 3,
+    sessionId: 1002,
     name: 'Jackeline',
     profileLabel: 'receosa',
     age: 35,
@@ -59,15 +62,12 @@ function tryParseJson(value) {
 
 async function startPraxusFlows(client) {
   const payload = {
-    source: 'praxus-ai-landing',
-    triggeredAt: new Date().toISOString(),
-    flow: 'adaptive-collection-demo',
-    client: client.name,
-    profile: {
-      age: client.age,
-      debtAmount: client.debtAmount,
-      overdueDays: client.overdueDays,
-    },
+    flow_type: 'outbound',
+    id_cliente: client.id,
+    session_id: client.sessionId,
+    message: '',
+    client_name: client.name,
+    perfil_inicial_demo: client.profileLabel,
   };
 
   if (!N8N_FLOW_WEBHOOK_URL) {
@@ -153,15 +153,12 @@ async function sendChatMessageToN8n(message, client) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
+      flow_type: 'inbound',
+      id_cliente: client.id,
+      session_id: client.sessionId,
       message,
-      source: 'praxus-ai-landing',
-      channel: 'chat-popup',
-      client: client.name,
-      profile: {
-        age: client.age,
-        debtAmount: client.debtAmount,
-        overdueDays: client.overdueDays,
-      },
+      client_name: client.name,
+      perfil_inicial_demo: client.profileLabel,
     }),
   });
 
