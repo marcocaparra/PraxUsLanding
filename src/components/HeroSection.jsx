@@ -109,7 +109,7 @@ export function HeroSection({
                         onClick={() => onStartFlows(client.id)}
                         type="button"
                       >
-                        <p className="font-display text-[1.28rem] font-semibold tracking-[-0.04em] text-[#101938] sm:text-[1.45rem]">
+                        <p className="font-display text-[1.28rem] font-semibold tracking-[-0.02em] text-[#101938] sm:text-[1.45rem] overflow-visible break-words">
                           {client.name}{' '}
                           <span className="font-inter text-[0.95rem] font-medium italic text-[#5d6885] sm:text-[1rem]">
                             ({client.profileLabel})

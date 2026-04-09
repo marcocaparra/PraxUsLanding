@@ -7,34 +7,34 @@ const N8N_CHAT_WEBHOOK_URL = 'https://n8n.bracoresystems.com/webhook/chat';
 
 const clientProfiles = [
   {
-    id: 'jose',
-    name: 'José',
-    profileLabel: 'confuso',
+    id: 'gabriela',
+    name: 'Gabriela',
+    profileLabel: 'concurso',
     age: 42,
-    debtAmount: 'R$ 4.850',
-    overdueDays: '27 dias',
+    debtAmount: 'R$ 4.800',
+    overdueDays: '21 dias',
     openingMessage:
-      'Você está simulando o José. Ele tem uma dívida de R$ 4.850 com 27 dias de atraso. Posso começar essa conversa como se estivéssemos em um aplicativo de mensagem.',
+      'Você está simulando a Gabriela. Ela tem uma dívida de R$ 4.800 com 21 dias de atraso. Posso começar essa conversa como se estivéssemos em um aplicativo de mensagem.',
   },
   {
-    id: 'carla',
-    name: 'Carla',
+    id: 'jackeline',
+    name: 'Jackeline',
     profileLabel: 'receosa',
     age: 35,
     debtAmount: 'R$ 2.190',
     overdueDays: '11 dias',
     openingMessage:
-      'Você está simulando a Carla. Ela tem uma dívida de R$ 2.190 com 11 dias de atraso. Posso conduzir essa conversa como se fosse uma cobrança por aplicativo de mensagem.',
+      'Você está simulando a Jackeline. Ela tem uma dívida de R$ 2.190 com 11 dias de atraso. Posso conduzir essa conversa como se fosse uma cobrança por aplicativo de mensagem.',
   },
   {
-    id: 'marcos',
-    name: 'Marcos',
+    id: 'mauricio',
+    name: 'Maurício',
     profileLabel: 'evasivo',
     age: 51,
-    debtAmount: 'R$ 8.720',
+    debtAmount: 'R$ 12.720',
     overdueDays: '63 dias',
     openingMessage:
-      'Você está simulando o Marcos. Ele tem uma dívida de R$ 8.720 com 63 dias de atraso. Posso seguir essa conversa como se estivéssemos em um canal como WhatsApp ou Telegram.',
+      'Você está simulando o Maurício. Ele tem uma dívida de R$ 12.720 com 63 dias de atraso. Posso seguir essa conversa como se estivéssemos em um canal como WhatsApp ou Telegram.',
   },
 ];
 
