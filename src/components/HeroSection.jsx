@@ -68,7 +68,7 @@ export function HeroSection({
 
       <div className="relative z-10 flex w-full flex-col gap-8">
         <div className="mx-auto flex max-w-[920px] min-w-0 flex-col items-center text-center">
-          <h1 className="animated-hero-line font-display mt-2 max-w-[310px] text-[2.8rem] font-semibold leading-[0.94] tracking-[-0.05em] sm:max-w-[620px] sm:text-6xl sm:tracking-[-0.07em] lg:text-[4.1rem]">
+          <h1 className="animated-hero-line font-display mt-2 max-w-[340px] text-[2.8rem] font-semibold leading-[1.1] tracking-[-0.01em] sm:max-w-[620px] sm:text-6xl sm:tracking-[-0.02em] lg:text-[4.1rem]">
             Quanto custa cobrar do jeito errado?
           </h1>
 
