@@ -9,22 +9,12 @@ const clientProfiles = [
   {
     id: 'gabriela',
     name: 'Gabriela',
-    profileLabel: 'concurso',
+    profileLabel: 'confusa',
     age: 42,
     debtAmount: 'R$ 4.800',
     overdueDays: '21 dias',
     openingMessage:
       'Você está simulando a Gabriela. Ela tem uma dívida de R$ 4.800 com 21 dias de atraso. Posso começar essa conversa como se estivéssemos em um aplicativo de mensagem.',
-  },
-  {
-    id: 'jackeline',
-    name: 'Jackeline',
-    profileLabel: 'receosa',
-    age: 35,
-    debtAmount: 'R$ 2.190',
-    overdueDays: '11 dias',
-    openingMessage:
-      'Você está simulando a Jackeline. Ela tem uma dívida de R$ 2.190 com 11 dias de atraso. Posso conduzir essa conversa como se fosse uma cobrança por aplicativo de mensagem.',
   },
   {
     id: 'mauricio',
@@ -35,6 +25,16 @@ const clientProfiles = [
     overdueDays: '63 dias',
     openingMessage:
       'Você está simulando o Maurício. Ele tem uma dívida de R$ 12.720 com 63 dias de atraso. Posso seguir essa conversa como se estivéssemos em um canal como WhatsApp ou Telegram.',
+  },
+  {
+    id: 'jackeline',
+    name: 'Jackeline',
+    profileLabel: 'receosa',
+    age: 35,
+    debtAmount: 'R$ 2.190',
+    overdueDays: '11 dias',
+    openingMessage:
+      'Você está simulando a Jackeline. Ela tem uma dívida de R$ 2.190 com 11 dias de atraso. Posso conduzir essa conversa como se fosse uma cobrança por aplicativo de mensagem.',
   },
 ];
 
