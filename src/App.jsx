@@ -9,6 +9,7 @@ const clientProfiles = [
   {
     id: 'jose',
     name: 'José',
+    profileLabel: 'perdido',
     age: 42,
     debtAmount: 'R$ 4.850',
     overdueDays: '27 dias',
@@ -18,6 +19,7 @@ const clientProfiles = [
   {
     id: 'carla',
     name: 'Carla',
+    profileLabel: 'receoso',
     age: 35,
     debtAmount: 'R$ 2.190',
     overdueDays: '11 dias',
@@ -27,6 +29,7 @@ const clientProfiles = [
   {
     id: 'marcos',
     name: 'Marcos',
+    profileLabel: 'evasivo',
     age: 51,
     debtAmount: 'R$ 8.720',
     overdueDays: '63 dias',
@@ -34,16 +37,6 @@ const clientProfiles = [
       'Você está simulando o Marcos. Ele tem uma dívida de R$ 8.720 com 63 dias de atraso. Posso seguir essa conversa como se estivéssemos em um canal como WhatsApp ou Telegram.',
   },
 ];
-
-function buildInitialChatMessages(client) {
-  return [
-  {
-      id: `welcome-${client.id}`,
-      role: 'assistant',
-      content: client.openingMessage,
-    },
-  ];
-}
 
 function tryParseJson(value) {
   if (typeof value !== 'string') {

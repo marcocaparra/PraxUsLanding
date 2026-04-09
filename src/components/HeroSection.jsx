@@ -75,7 +75,6 @@ export function HeroSection({
           <p className="mt-5 max-w-[760px] text-base leading-7 text-[#58627f] sm:text-xl sm:leading-8 lg:max-w-[840px]">
             Previsão, compreensão e execução no mesmo fluxo para equipes que precisam cobrar com mais humanização, assertividade e escala.
           </p>
-
         </div>
 
         <div className="mx-auto w-full max-w-[980px] min-w-0">
@@ -88,7 +87,7 @@ export function HeroSection({
                 Transforme carteira em ação.
               </h2>
               <p className="mt-3 max-w-[740px] text-sm leading-7 text-[#5d6885] sm:text-base lg:max-w-[760px]">
-                Teste aqui o nosso chat para cobrança como se você estivesse em um app de mensagens, como WhatsApp ou Telegram, e simule a conversa da IA com três clientes.
+                Teste aqui o nosso chat para cobrança como se você estivesse em um app de mensagens, como WhatsApp ou Telegram, e simule a conversa da IA com três clientes com diferentes tipos de perfil.
               </p>
 
               <div className="mt-6 w-full max-w-[720px] min-w-0 text-left">
@@ -111,7 +110,10 @@ export function HeroSection({
                         type="button"
                       >
                         <p className="font-display text-[1.28rem] font-semibold tracking-[-0.04em] text-[#101938] sm:text-[1.45rem]">
-                          {client.name} - {client.age}
+                          {client.name}{' '}
+                          <span className="font-inter text-[0.95rem] font-medium italic text-[#5d6885] sm:text-[1rem]">
+                            ({client.profileLabel})
+                          </span>
                         </p>
                         <p className="mt-2 font-inter text-sm leading-6 text-[#5d6885]">
                           Dívida: {client.debtAmount}
