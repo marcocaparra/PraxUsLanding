@@ -1,12 +1,8 @@
-import { Button } from './Button';
+import { ChatPopup } from './ChatPopup';
 
 function ExecutionStatus({ state, message }) {
   if (state === 'idle') {
-    return (
-      <p className="text-sm leading-6 text-[#66718f]">
-        Inicie uma demonstração para simular segmentação, recomendação de canal e disparo inteligente de cobrança.
-      </p>
-    );
+    return null;
   }
 
   if (state === 'loading') {
@@ -44,8 +40,8 @@ function ExecutionStatus({ state, message }) {
           <p className="text-sm font-semibold text-[#101938]">{message}</p>
           <p className="mt-1 text-xs leading-5 text-[#67738f]">
             {success
-              ? 'A ação já está pronta para trocar o modo de demonstração pelo POST real no webhook do n8n.'
-              : 'Revise a URL do webhook quando for ligar a demo à execução real.'}
+              ? 'O chat já está liberado para teste e pronto para seguir com a conversa de cobrança.'
+              : 'Revise a URL do webhook quando quiser conectar a execução real do fluxo.'}
           </p>
         </div>
       </div>
@@ -53,56 +49,103 @@ function ExecutionStatus({ state, message }) {
   );
 }
 
-export function HeroSection({ executionMessage, executionState, onStartFlows }) {
+export function HeroSection({
+  chatBanner,
+  chatMessages,
+  chatState,
+  clientProfiles,
+  executionMessage,
+  executionState,
+  isChatOpen,
+  onSendChatMessage,
+  onStartFlows,
+  selectedClient,
+}) {
   return (
-    <section className="section-shell gradient-stroke my-4 flex w-full items-center rounded-[38px] px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10" id="top">
+    <section className="section-shell gradient-stroke my-4 flex w-full min-w-0 items-center rounded-[28px] px-4 py-6 sm:rounded-[38px] sm:px-8 sm:py-9 lg:px-12 lg:py-10" id="top">
       <div className="pointer-events-none absolute left-0 top-0 h-52 w-52 rounded-full bg-[#4431a0]/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-0 h-56 w-56 rounded-full bg-[#1b2d61]/10 blur-3xl" />
 
       <div className="relative z-10 flex w-full flex-col gap-8">
-        <div className="mx-auto flex max-w-[760px] flex-col items-center text-center">
-          <h1 className="animated-hero-line font-display mt-2 max-w-[620px] text-5xl font-semibold leading-[0.96] tracking-[-0.07em] sm:text-6xl lg:text-[4.1rem]">
+        <div className="mx-auto flex max-w-[920px] min-w-0 flex-col items-center text-center">
+          <h1 className="animated-hero-line font-display mt-2 max-w-[310px] text-[2.8rem] font-semibold leading-[0.94] tracking-[-0.05em] sm:max-w-[620px] sm:text-6xl sm:tracking-[-0.07em] lg:text-[4.1rem]">
             Cobrar errado é recuperar centavos a troco de milhões.
           </h1>
 
-          <p className="mt-5 max-w-[510px] text-lg leading-8 text-[#58627f] sm:text-xl">
-            Predição, segmentação e execução em um só fluxo para equipes que precisam cobrar com mais precisão, contexto e escala.
+          <p className="mt-5 max-w-[760px] text-base leading-7 text-[#58627f] sm:text-xl sm:leading-8 lg:max-w-[840px]">
+            Previsão, compreensão e execução no mesmo fluxo para equipes que precisam cobrar com mais humanização, assertividade e escala.
           </p>
 
         </div>
 
-        <div className="mx-auto w-full max-w-[980px]">
-          <div className="gradient-stroke relative rounded-[30px] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(245,248,255,0.92))] p-5 shadow-[0_24px_56px_rgba(16,25,56,0.11)]" id="execucao">
-            <div className="mx-auto flex max-w-[760px] flex-col items-center text-center">
+        <div className="mx-auto w-full max-w-[980px] min-w-0">
+          <div className="gradient-stroke relative rounded-[24px] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(245,248,255,0.92))] p-4 shadow-[0_24px_56px_rgba(16,25,56,0.11)] sm:rounded-[30px] sm:p-5" id="execucao">
+            <div className="mx-auto flex max-w-[760px] min-w-0 flex-col items-center text-center">
               <span className="inline-flex rounded-full bg-[#ede9ff] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#4431a0]">
                 EXECUTAR FLUXO
               </span>
               <h2 className="font-display mt-4 text-3xl font-semibold tracking-[-0.05em] text-[#101938] sm:text-[2.2rem]">
                 Transforme carteira em ação.
               </h2>
-              <p className="mt-3 max-w-[560px] text-sm leading-7 text-[#5d6885] sm:text-base">
-                Dispare a demonstração dos fluxos inteligentes da plataforma e deixe o botão pronto para o webhook do n8n.
+              <p className="mt-3 max-w-[740px] text-sm leading-7 text-[#5d6885] sm:text-base lg:max-w-[760px]">
+                Teste aqui o nosso chat para cobrança como se você estivesse em um app de mensagens, como WhatsApp ou Telegram, e simule a conversa da IA com três clientes.
               </p>
 
-              <div className="mt-6 flex w-full max-w-[420px] justify-center">
-                <Button
-                  className="w-full bg-[linear-gradient(145deg,#162655,#1b2d61_55%,#4431a0)] !text-[#ffffff] shadow-[0_18px_40px_rgba(16,25,56,0.2)] hover:brightness-[1.03]"
-                  onClick={onStartFlows}
-                >
-                  {executionState === 'loading' ? 'Iniciando...' : 'Iniciar fluxos'}
-                </Button>
+              <div className="mt-6 w-full max-w-[720px] min-w-0 text-left">
+                <p className="text-center font-inter text-sm font-medium uppercase tracking-[0.18em] text-[#4431a0]">
+                  Iniciar fluxo como:
+                </p>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  {clientProfiles.map((client) => {
+                    const isSelected = selectedClient?.id === client.id;
+
+                    return (
+                      <button
+                        className={`min-w-0 cursor-pointer rounded-[24px] border px-4 py-4 text-left transition duration-300 hover:-translate-y-1 hover:scale-[1.02] ${
+                          isSelected
+                            ? 'border-[#bfcaf2] bg-[linear-gradient(180deg,#f6f4ff,#eef2ff)] shadow-[0_20px_36px_rgba(68,49,160,0.16)]'
+                            : 'border-[#e4e9f7] bg-white/92 shadow-[0_14px_24px_rgba(15,23,54,0.05)] hover:border-[#cfd8f0] hover:bg-white hover:shadow-[0_22px_38px_rgba(15,23,54,0.12)]'
+                        }`}
+                        key={client.id}
+                        onClick={() => onStartFlows(client.id)}
+                        type="button"
+                      >
+                        <p className="font-display text-[1.28rem] font-semibold tracking-[-0.04em] text-[#101938] sm:text-[1.45rem]">
+                          {client.name} - {client.age}
+                        </p>
+                        <p className="mt-2 font-inter text-sm leading-6 text-[#5d6885]">
+                          Dívida: {client.debtAmount}
+                          <br />
+                          Atraso: {client.overdueDays}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="mt-4 w-full max-w-[560px]">
+              <div className="mt-5 w-full max-w-[560px]">
                 <ExecutionStatus message={executionMessage} state={executionState} />
               </div>
+
+              {isChatOpen ? (
+                <div className="mt-4 w-full max-w-[760px] text-left">
+                  <ChatPopup
+                    clientName={selectedClient?.name}
+                    isOpen={isChatOpen}
+                    isTyping={chatState === 'typing'}
+                    messages={chatMessages}
+                    onSendMessage={onSendChatMessage}
+                    statusMessage={chatBanner}
+                  />
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
 
         <div className="flex flex-col gap-2 px-1 text-xs font-medium text-[#6c7694] sm:flex-row sm:items-center sm:justify-between">
           <p>PraxUs AI. Cobrança adaptativa, preditiva e automatizada para operações de alta exigência.</p>
-          <p>Landing single-screen pronta para demo.</p>
         </div>
       </div>
     </section>

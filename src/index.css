@@ -20,12 +20,14 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  overflow-x: hidden;
   background:
     radial-gradient(circle at top left, rgba(68, 49, 160, 0.16), transparent 26%),
     radial-gradient(circle at 85% 10%, rgba(68, 49, 160, 0.14), transparent 22%),
@@ -49,6 +51,7 @@ button {
 
 #root {
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .font-display {
@@ -75,13 +78,25 @@ button {
 }
 
 .animated-hero-line {
-  background-image: linear-gradient(135deg, #352483 0%, #4431a0 50%, #7a68db 100%);
-  background-size: 220% 220%;
+  background-image: linear-gradient(110deg, #25185f 0%, #4431a0 32%, #8d7cff 52%, #4431a0 74%, #1b2d61 100%);
+  background-size: 280% 280%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  text-shadow: 0 0 24px rgba(94, 78, 196, 0.12);
-  animation: shimmerGradient 9s ease-in-out infinite;
+  text-shadow: 0 0 28px rgba(94, 78, 196, 0.18);
+  transition:
+    transform 320ms ease,
+    text-shadow 320ms ease,
+    filter 320ms ease;
+  animation: heroGradientShift 5.8s ease-in-out infinite;
+}
+
+.animated-hero-line:hover {
+  transform: translateY(-2px) scale(1.015);
+  text-shadow:
+    0 0 36px rgba(123, 104, 219, 0.28),
+    0 0 14px rgba(68, 49, 160, 0.22);
+  filter: saturate(1.08) brightness(1.04);
 }
 
 .grid-halo {
@@ -189,5 +204,23 @@ button {
 
   50% {
     background-position: 100% 50%;
+  }
+}
+
+@keyframes heroGradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  35% {
+    background-position: 100% 50%;
+  }
+
+  65% {
+    background-position: 85% 0%;
+  }
+
+  100% {
+    background-position: 0% 50%;
   }
 }
