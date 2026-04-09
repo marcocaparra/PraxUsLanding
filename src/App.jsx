@@ -47,6 +47,10 @@ function tryParseJson(value) {
   }
 
   const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+
   const withoutMarkdown = trimmed
     .replace(/^```json\s*/i, '')
     .replace(/^```\s*/i, '')
@@ -55,7 +59,8 @@ function tryParseJson(value) {
 
   try {
     return JSON.parse(withoutMarkdown);
-  } catch {
+  } catch (e) {
+    console.error('JSON parse error:', e, 'Original:', trimmed.substring(0, 100));
     return value;
   }
 }
@@ -91,10 +96,18 @@ async function startPraxusFlows(client) {
   });
 
   if (!response.ok) {
-    throw new Error('Falha ao iniciar os fluxos.');
+    throw new Error(`Falha ao iniciar os fluxos: ${response.status} ${response.statusText}`);
   }
 
-  const data = tryParseJson(await response.json());
+  let responseData;
+  try {
+    responseData = await response.json();
+  } catch (parseError) {
+    console.error('Erro ao fazer parse da resposta do n8n:', parseError);
+    throw new Error('Resposta inválida do n8n ao iniciar fluxo');
+  }
+
+  const data = tryParseJson(responseData);
 
   return {
     ok: true,
@@ -105,6 +118,10 @@ async function startPraxusFlows(client) {
 }
 
 function getChatReplyFromPayload(payload) {
+  if (!payload) {
+    return null;
+  }
+
   const parsedPayload = tryParseJson(payload);
 
   if (typeof parsedPayload === 'string') {
@@ -121,7 +138,7 @@ function getChatReplyFromPayload(payload) {
 
   return (
     getChatReplyFromPayload(parsedPayload.output) ||
-    parsedPayload.mensagem_resposta ||
+    getChatReplyFromPayload(parsedPayload.mensagem_resposta) ||
     parsedPayload.mensagem_1 ||
     parsedPayload.text ||
     parsedPayload.response ||
@@ -163,15 +180,28 @@ async function sendChatMessageToN8n(message, client) {
   });
 
   if (!response.ok) {
-    throw new Error('Falha ao enviar a mensagem para o n8n.');
+    throw new Error(`Falha ao enviar a mensagem para o n8n: ${response.status} ${response.statusText}`);
   }
 
-  const data = tryParseJson(await response.json());
+  let responseData;
+  try {
+    responseData = await response.json();
+  } catch (parseError) {
+    console.error('Erro ao fazer parse da resposta do n8n:', parseError);
+    throw new Error('Resposta inválida do n8n (JSON inválido)');
+  }
+
+  const data = tryParseJson(responseData);
   const reply = getChatReplyFromPayload(data);
+
+  if (!reply) {
+    console.error('Nenhuma resposta encontrada no payload:', data);
+    throw new Error('N8n não retornou uma resposta válida');
+  }
 
   return {
     ok: true,
-    reply: reply || 'Recebi sua mensagem, mas o retorno do workflow veio sem resposta legível.',
+    reply,
   };
 }
 
