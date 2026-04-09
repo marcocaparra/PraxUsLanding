@@ -69,7 +69,7 @@ export function HeroSection({
       <div className="relative z-10 flex w-full flex-col gap-8">
         <div className="mx-auto flex max-w-[920px] min-w-0 flex-col items-center text-center">
           <h1 className="animated-hero-line font-display mt-2 max-w-[310px] text-[2.8rem] font-semibold leading-[0.94] tracking-[-0.05em] sm:max-w-[620px] sm:text-6xl sm:tracking-[-0.07em] lg:text-[4.1rem]">
-            Cobrar errado é recuperar centavos a troco de milhões.
+            Quanto custa cobrar do jeito errado?
           </h1>
 
           <p className="mt-5 max-w-[760px] text-base leading-7 text-[#58627f] sm:text-xl sm:leading-8 lg:max-w-[840px]">
