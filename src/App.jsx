@@ -19,7 +19,7 @@ const clientProfiles = [
   {
     id: 'carla',
     name: 'Carla',
-    profileLabel: 'receoso',
+    profileLabel: 'receosa',
     age: 35,
     debtAmount: 'R$ 2.190',
     overdueDays: '11 dias',
