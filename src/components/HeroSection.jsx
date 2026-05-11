@@ -1,9 +1,7 @@
 import { ChatPopup } from './ChatPopup';
 
 function ExecutionStatus({ state, message }) {
-  if (state === 'idle') {
-    return null;
-  }
+  if (state === 'idle') return null;
 
   if (state === 'loading') {
     return (
@@ -41,7 +39,7 @@ function ExecutionStatus({ state, message }) {
           <p className="mt-1 text-xs leading-5 text-[#67738f]">
             {success
               ? 'O chat já está liberado para teste e pronto para seguir com a conversa de cobrança.'
-              : 'Revise a URL do webhook quando quiser conectar a execução real do fluxo.'}
+              : 'Verifique se o workflow está importado e ativo no n8n.'}
           </p>
         </div>
       </div>
@@ -50,6 +48,7 @@ function ExecutionStatus({ state, message }) {
 }
 
 export function HeroSection({
+  aiState,
   chatBanner,
   chatMessages,
   chatState,
@@ -57,7 +56,11 @@ export function HeroSection({
   executionMessage,
   executionState,
   isChatOpen,
+  onMarkAsPaid,
+  onResetChat,
+  onResetChatWithPromise,
   onSendChatMessage,
+  onSimulateSilence,
   onStartFlows,
   selectedClient,
 }) {
@@ -87,14 +90,15 @@ export function HeroSection({
                 Transforme carteira em ação.
               </h2>
               <p className="mt-3 max-w-[740px] text-sm leading-7 text-[#5d6885] sm:text-base lg:max-w-[760px]">
-                Teste aqui o nosso chat para cobrança como se você estivesse em um app de mensagens, como WhatsApp ou Telegram, e simule a conversa da IA com três clientes com diferentes tipos de perfil.
+                Teste aqui o nosso chat para cobrança como se você estivéssemos em um app de mensagens, como WhatsApp ou Telegram, e simule a conversa da IA com quatro clientes com diferentes tipos de perfil.
               </p>
 
               <div className="mt-6 w-full max-w-[720px] min-w-0 text-left">
                 <p className="text-center font-inter text-sm font-medium uppercase tracking-[0.18em] text-[#4431a0]">
                   Iniciar fluxo como:
                 </p>
-                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {/* grid-cols-2 em mobile, 4 colunas em lg — comporta os 4 perfis sem quebra */}
+                <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
                   {clientProfiles.map((client) => {
                     const isSelected = selectedClient?.id === client.id;
 
@@ -109,16 +113,16 @@ export function HeroSection({
                         onClick={() => onStartFlows(client.id)}
                         type="button"
                       >
-                        <p className="font-display text-[1.28rem] font-semibold tracking-[-0.02em] text-[#101938] sm:text-[1.45rem] overflow-visible break-words">
+                        <p className="font-display text-[1.05rem] font-semibold tracking-[-0.02em] text-[#101938] overflow-visible break-words">
                           {client.name}{' '}
-                          <span className="font-inter text-[0.95rem] font-medium italic text-[#5d6885] sm:text-[1rem]">
+                          <span className="font-inter text-[0.85rem] font-medium italic text-[#5d6885]">
                             ({client.profileLabel})
                           </span>
                         </p>
-                        <p className="mt-2 font-inter text-sm leading-6 text-[#5d6885]">
-                          Dívida: {client.debtAmount}
+                        <p className="mt-2 font-inter text-xs leading-5 text-[#5d6885]">
+                          {client.debtAmount}
                           <br />
-                          Atraso: {client.overdueDays}
+                          {client.overdueDays} de atraso
                         </p>
                       </button>
                     );
@@ -133,11 +137,17 @@ export function HeroSection({
               {isChatOpen ? (
                 <div className="mt-4 w-full max-w-[760px] text-left">
                   <ChatPopup
+                    aiState={aiState}
                     clientName={selectedClient?.name}
+                    clientContext={selectedClient?.openingMessage}
                     isOpen={isChatOpen}
                     isTyping={chatState === 'typing'}
                     messages={chatMessages}
+                    onMarkAsPaid={onMarkAsPaid}
+                    onReset={onResetChat}
+                    onResetWithPromise={onResetChatWithPromise}
                     onSendMessage={onSendChatMessage}
+                    onSimulateSilence={onSimulateSilence}
                     statusMessage={chatBanner}
                   />
                 </div>

@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 
-const N8N_FLOW_WEBHOOK_URL = 'https://n8n.bracoresystems.com/webhook/chat';
-const N8N_CHAT_WEBHOOK_URL = 'https://n8n.bracoresystems.com/webhook/chat';
+const N8N_WEBHOOK_URL = 'https://n8n.bracoresystems.com/webhook/chat';
+
+// Unique ID per browser tab — prevents session collisions when multiple people test simultaneously
+const TAB_ID = Math.floor(Math.random() * 90000) + 10000;
 
 const clientProfiles = [
   {
@@ -12,10 +14,10 @@ const clientProfiles = [
     name: 'Gabriela',
     profileLabel: 'confusa',
     age: 42,
-    debtAmount: 'R$ 4.800',
+    debtAmount: 'R$ 4.850',
     overdueDays: '21 dias',
     openingMessage:
-      'Você está simulando a Gabriela. Ela tem uma dívida de R$ 4.800 com 21 dias de atraso. Posso começar essa conversa como se estivéssemos em um aplicativo de mensagem.',
+      'Você está simulando a Gabriela. Ela tem uma dívida de R$ 4.850 com 21 dias de atraso. Responda como ela faria — confusa, sem lembrar direito da origem da dívida.',
   },
   {
     id: 2,
@@ -26,7 +28,7 @@ const clientProfiles = [
     debtAmount: 'R$ 12.720',
     overdueDays: '63 dias',
     openingMessage:
-      'Você está simulando o Maurício. Ele tem uma dívida de R$ 12.720 com 63 dias de atraso. Posso seguir essa conversa como se estivéssemos em um canal como WhatsApp ou Telegram.',
+      'Você está simulando o Maurício. Dívida de R$ 12.720, 63 dias de atraso. Responda como ele faria — evasivo, mudando de assunto, sem se comprometer.',
   },
   {
     id: 3,
@@ -34,29 +36,33 @@ const clientProfiles = [
     name: 'Jackeline',
     profileLabel: 'receosa',
     age: 35,
-    debtAmount: 'R$ 2.190',
+    debtAmount: 'R$ 2.191',
     overdueDays: '11 dias',
     openingMessage:
-      'Você está simulando a Jackeline. Ela tem uma dívida de R$ 2.190 com 11 dias de atraso. Posso conduzir essa conversa como se fosse uma cobrança por aplicativo de mensagem.',
+      'Você está simulando a Jackeline. Dívida de R$ 2.191, 11 dias de atraso. Responda como ela faria — receosa, desconfiando se é golpe, pedindo confirmação antes de qualquer passo.',
+  },
+  {
+    id: 4,
+    sessionId: 1004,
+    name: 'Pedro',
+    profileLabel: 'novo',
+    age: 28,
+    debtAmount: 'R$ 1.480',
+    overdueDays: '5 dias',
+    openingMessage:
+      'Você está simulando o Pedro. Dívida de R$ 1.480, 5 dias de atraso. Responda como quiser — a IA não tem histórico dele e vai investigar o seu estilo de resposta antes de escolher a estratégia.',
   },
 ];
 
 function tryParseJson(value) {
-  if (typeof value !== 'string') {
-    return value;
-  }
-
+  if (typeof value !== 'string') return value;
   const trimmed = value.trim();
-  if (!trimmed) {
-    return null;
-  }
-
+  if (!trimmed) return null;
   const withoutMarkdown = trimmed
     .replace(/^```json\s*/i, '')
     .replace(/^```\s*/i, '')
     .replace(/\s*```$/i, '')
     .trim();
-
   try {
     return JSON.parse(withoutMarkdown);
   } catch (e) {
@@ -65,147 +71,142 @@ function tryParseJson(value) {
   }
 }
 
-async function startPraxusFlows(client) {
+async function startPraxusFlows(client, extraPayload = {}, signal) {
   const payload = {
     flow_type: 'outbound',
     id_cliente: client.id,
-    session_id: client.sessionId,
+    session_id: client.sessionId * 100000 + TAB_ID,
     message: '',
     client_name: client.name,
-    perfil_inicial_demo: client.profileLabel,
+    ...extraPayload,
   };
 
-  if (!N8N_FLOW_WEBHOOK_URL) {
-    await new Promise((resolve) => {
-      window.setTimeout(resolve, 900);
-    });
-
-    return {
-      ok: true,
-      mode: 'demo',
-      message: `Chat de ${client.name} pronto para teste`,
-    };
-  }
-
-  const response = await fetch(N8N_FLOW_WEBHOOK_URL, {
+  const response = await fetch(N8N_WEBHOOK_URL, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+    signal,
   });
 
   if (!response.ok) {
-    throw new Error(`Falha ao iniciar os fluxos: ${response.status} ${response.statusText}`);
+    const errBody = await response.text().catch(() => '');
+    throw new Error(`n8n retornou ${response.status} — verifique se o workflow está ativo. ${errBody.slice(0, 120)}`);
   }
 
-  let responseData;
+  let data;
   try {
-    responseData = await response.json();
-  } catch (parseError) {
-    console.error('Erro ao fazer parse da resposta do n8n:', parseError);
-    throw new Error('Resposta inválida do n8n ao iniciar fluxo');
+    const raw = await response.text();
+    data = tryParseJson(raw);
+    if (!data || typeof data !== 'object') throw new Error('payload vazio');
+  } catch (e) {
+    throw new Error(`n8n retornou resposta não-JSON — workflow pode ter falhado internamente. (${e.message})`);
   }
-
-  const data = tryParseJson(responseData);
 
   return {
     ok: true,
-    mode: 'webhook',
     message: data?.mensagem_1 || `Chat de ${client.name} conectado com sucesso`,
     status: data?.status_fluxo || 'mensagem_inicial_enviada',
+    stateData: extractStateData(data),
+  };
+}
+
+function extractStateData(data) {
+  if (!data || typeof data !== 'object') return null;
+  return {
+    perfil_detectado: data.perfil_detectado || null,
+    etapa_atual: data.etapa_atual || null,
+    estrategia_atual: data.estrategia_atual || data.estrategia_inicial || null,
+    intencao_atual: data.intencao_atual || null,
+    metodo_pagamento_escolhido: data.metodo_pagamento_escolhido || null,
+    resumo_conversa: data.resumo_conversa || null,
+    rate_limited: data.rate_limited || false,
+    usou_fallback: data.usou_fallback || false,
+    valor_invalido_detectado: data.valor_invalido_detectado || false,
   };
 }
 
 function getChatReplyFromPayload(payload) {
-  if (!payload) {
-    return null;
-  }
-
-  const parsedPayload = tryParseJson(payload);
-
-  if (typeof parsedPayload === 'string') {
-    return parsedPayload;
-  }
-
-  if (Array.isArray(parsedPayload) && parsedPayload.length > 0) {
-    return getChatReplyFromPayload(parsedPayload[0]);
-  }
-
-  if (!parsedPayload || typeof parsedPayload !== 'object') {
-    return null;
-  }
-
+  if (!payload) return null;
+  const parsed = tryParseJson(payload);
+  if (typeof parsed === 'string') return parsed;
+  if (Array.isArray(parsed) && parsed.length > 0) return getChatReplyFromPayload(parsed[0]);
+  if (!parsed || typeof parsed !== 'object') return null;
   return (
-    getChatReplyFromPayload(parsedPayload.output) ||
-    getChatReplyFromPayload(parsedPayload.mensagem_resposta) ||
-    parsedPayload.mensagem_1 ||
-    parsedPayload.text ||
-    parsedPayload.response ||
-    parsedPayload.reply ||
-    parsedPayload.message ||
-    parsedPayload.content ||
+    getChatReplyFromPayload(parsed.output) ||
+    getChatReplyFromPayload(parsed.mensagem_resposta) ||
+    parsed.mensagem_1 ||
+    parsed.text ||
+    parsed.response ||
+    parsed.reply ||
+    parsed.message ||
+    parsed.content ||
     null
   );
 }
 
-async function sendChatMessageToN8n(message, client) {
-  if (!N8N_CHAT_WEBHOOK_URL) {
-    await new Promise((resolve) => {
-      window.setTimeout(resolve, 950);
-    });
+async function sendChatMessageToN8n(message, client, extraPayload, signal) {
+  const payload = {
+    flow_type: 'inbound',
+    id_cliente: client.id,
+    session_id: client.sessionId * 100000 + TAB_ID,
+    message,
+    client_name: client.name,
+    ...extraPayload,
+  };
 
+  const response = await fetch(N8N_WEBHOOK_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal,
+  });
+
+  if (!response.ok) throw new Error(`Falha ao enviar: ${response.status} ${response.statusText}`);
+
+  let data;
+  try {
+    const raw = await response.text();
+    data = tryParseJson(raw);
+    if (!data || typeof data !== 'object') throw new Error('payload vazio');
+  } catch (e) {
+    throw new Error(`n8n retornou resposta não-JSON — workflow pode ter falhado internamente. (${e.message})`);
+  }
+
+  const stateData = extractStateData(data);
+
+  // rate_limited: o backend retorna mensagem de bloqueio + rate_limited=true
+  if (stateData?.rate_limited) {
     return {
       ok: true,
-      reply:
-        message.toLowerCase().includes('fluxo')
-          ? `Posso seguir com a simulação de cobrança do ${client.name}, priorizando canal, abordagem e próxima ação recomendada.`
-          : `Perfeito. Posso continuar a conversa do ${client.name} daqui e transformar isso em uma próxima ação de cobrança.`,
+      reply: data.mensagem_resposta || 'Muitas mensagens em pouco tempo. Aguarde alguns segundos.',
+      stateData,
+      isRateLimited: true,
     };
   }
 
-  const response = await fetch(N8N_CHAT_WEBHOOK_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      flow_type: 'inbound',
-      id_cliente: client.id,
-      session_id: client.sessionId,
-      message,
-      client_name: client.name,
-      perfil_inicial_demo: client.profileLabel,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Falha ao enviar a mensagem para o n8n: ${response.status} ${response.statusText}`);
-  }
-
-  let responseData;
-  try {
-    responseData = await response.json();
-  } catch (parseError) {
-    console.error('Erro ao fazer parse da resposta do n8n:', parseError);
-    throw new Error('Resposta inválida do n8n (JSON inválido)');
-  }
-
-  const data = tryParseJson(responseData);
   const reply = getChatReplyFromPayload(data);
-
   if (!reply) {
     console.error('Nenhuma resposta encontrada no payload:', data);
     throw new Error('N8n não retornou uma resposta válida');
   }
 
-  return {
-    ok: true,
-    reply,
-  };
+  if (stateData?.valor_invalido_detectado) {
+    console.warn('[PraxUs] valor_invalido_detectado: IA gerou valor fora da política, fallback ativado.');
+  }
+
+  return { ok: true, reply, stateData, isRateLimited: false };
 }
 
 function App() {
+  useEffect(() => {
+    // Warmup silencioso — acorda o n8n para eliminar cold-start no primeiro request real
+    fetch(N8N_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ flow_type: 'warmup', id_cliente: 0, session_id: 0, message: '' }),
+    }).catch(() => {});
+  }, []);
+
   const [executionState, setExecutionState] = useState('idle');
   const [executionMessage, setExecutionMessage] = useState('');
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -213,80 +214,165 @@ function App() {
   const [chatState, setChatState] = useState('idle');
   const [chatBanner, setChatBanner] = useState('');
   const [selectedClient, setSelectedClient] = useState(null);
+  const [aiState, setAiState] = useState(null);
 
-  const handleStartFlows = async (clientId) => {
-    if (executionState === 'loading') {
-      return;
-    }
+  // Guards against stale fetch responses when the user switches clients mid-flight
+  const conversationIdRef = useRef(0);
+  const activeRequestRef = useRef(null);   // outbound (handleStartFlows)
+  const activeMessageRef = useRef(null);   // inbound/reengajamento (handleSendChatMessage, handleSimulateSilence)
 
-    const client = clientProfiles.find((profile) => profile.id === clientId);
+  const handleStartFlows = async (clientId, options = {}) => {
+    if (executionState === 'loading') return;
 
-    if (!client) {
-      return;
-    }
+    const client = clientProfiles.find((p) => p.id === clientId);
+    if (!client) return;
+
+    // Cancel any in-flight requests and assign a new conversation ID
+    if (activeRequestRef.current) activeRequestRef.current.abort();
+    if (activeMessageRef.current) activeMessageRef.current.abort();
+    const controller = new AbortController();
+    activeRequestRef.current = controller;
+    const myConvId = ++conversationIdRef.current;
 
     setSelectedClient(client);
     setIsChatOpen(false);
     setChatMessages([]);
+    setAiState(null);
     setExecutionState('loading');
-    setExecutionMessage(`Preparando o chat de ${client.name}...`);
+    setExecutionMessage(
+      options.simulated_broken_promise
+        ? `Simulando retomada de promessa com ${client.name}...`
+        : `Preparando o chat de ${client.name}...`
+    );
 
     try {
-      const result = await startPraxusFlows(client);
+      const result = await startPraxusFlows(client, options, controller.signal);
+      if (conversationIdRef.current !== myConvId) return; // superseded by a newer click
       setExecutionState('success');
       setExecutionMessage('Conversa iniciada com sucesso.');
-      setChatMessages([
-        {
-          id: `welcome-${client.id}-${Date.now()}`,
-          role: 'assistant',
-          content: result.message,
-        },
-      ]);
+      setChatMessages([{ id: `welcome-${client.id}-${Date.now()}`, role: 'assistant', content: result.message }]);
       setChatBanner(`Chat de ${client.name} pronto para conversa.`);
+      if (result.stateData) setAiState(result.stateData);
       setIsChatOpen(true);
     } catch (error) {
+      if (error.name === 'AbortError') return;
       setExecutionState('error');
       setExecutionMessage(error instanceof Error ? error.message : 'Não foi possível abrir o chat.');
     }
   };
 
-  const handleSendChatMessage = async (message) => {
-    if (!selectedClient) {
-      return;
+  const handleSendChatMessage = async (message, extraPayload) => {
+    if (!selectedClient) return;
+
+    const extra = { ...extraPayload };
+    const clientAtSend = selectedClient; // snapshot — guards against stale response
+    const myConvId = conversationIdRef.current;
+
+    if (activeMessageRef.current) activeMessageRef.current.abort();
+    const msgController = new AbortController();
+    activeMessageRef.current = msgController;
+
+    // Comandos internos (ex: /pago) não aparecem como bolha do usuário
+    const isCommand = message.startsWith('/');
+    if (!isCommand) {
+      const userMessage = { id: `user-${Date.now()}`, role: 'user', content: message };
+      setChatMessages((cur) => [...cur, userMessage]);
     }
-
-    const userMessage = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      content: message,
-    };
-
-    setChatMessages((current) => [...current, userMessage]);
     setChatState('typing');
-    setChatBanner(`PraxUs está respondendo o caso de ${selectedClient.name}...`);
+    setChatBanner(`PraxUs está respondendo o caso de ${clientAtSend.name}...`);
 
     try {
-      const result = await sendChatMessageToN8n(message, selectedClient);
+      const result = await sendChatMessageToN8n(message, clientAtSend, extra, msgController.signal);
+      if (conversationIdRef.current !== myConvId) return; // client changed mid-flight
+
       const assistantMessage = {
         id: `assistant-${Date.now()}`,
         role: 'assistant',
         content: result.reply,
+        usou_fallback: result.stateData?.usou_fallback || false,
+        isRateLimited: result.isRateLimited || false,
       };
 
-      setChatMessages((current) => [...current, assistantMessage]);
+      setChatMessages((cur) => [...cur, assistantMessage]);
       setChatState('idle');
-      setChatBanner(`PraxUs respondeu o caso de ${selectedClient.name}.`);
+      if (result.stateData) setAiState(result.stateData);
+      setChatBanner(
+        result.isRateLimited
+          ? 'Limite de mensagens atingido. Aguarde um momento.'
+          : `PraxUs respondeu o caso de ${clientAtSend.name}.`
+      );
     } catch (error) {
+      if (error.name === 'AbortError') return;
       const fallbackMessage = {
         id: `assistant-error-${Date.now()}`,
         role: 'assistant',
         content: 'Tive um problema para responder agora. Tente mandar novamente em instantes.',
+        isError: true,
       };
-
-      setChatMessages((current) => [...current, fallbackMessage]);
+      setChatMessages((cur) => [...cur, fallbackMessage]);
       setChatState('error');
       setChatBanner(error instanceof Error ? error.message : 'Falha na conversa com o workflow.');
     }
+  };
+
+  const handleSimulateSilence = async (hours) => {
+    if (!selectedClient || chatState === 'typing') return;
+
+    const clientAtSend = selectedClient;
+    const myConvId = conversationIdRef.current;
+
+    if (activeMessageRef.current) activeMessageRef.current.abort();
+    const msgController = new AbortController();
+    activeMessageRef.current = msgController;
+
+    const divider = {
+      id: `divider-${Date.now()}`,
+      role: 'divider',
+      content: `— ${hours}h sem resposta —`,
+    };
+    setChatMessages((cur) => [...cur, divider]);
+    setChatState('typing');
+    setChatBanner(`Simulando ${hours}h de silêncio — aguardando reengajamento...`);
+
+    try {
+      const result = await sendChatMessageToN8n('', clientAtSend, {
+        flow_type: 'reengajamento',
+        simulated_silence_hours: hours,
+      }, msgController.signal);
+      if (conversationIdRef.current !== myConvId) return;
+
+      const assistantMessage = {
+        id: `assistant-${Date.now()}`,
+        role: 'assistant',
+        content: result.reply,
+        usou_fallback: result.stateData?.usou_fallback || false,
+        isRateLimited: result.isRateLimited || false,
+      };
+      setChatMessages((cur) => [...cur, assistantMessage]);
+      setChatState('idle');
+      if (result.stateData) setAiState(result.stateData);
+      setChatBanner(`PraxUs reengajou ${clientAtSend.name}.`);
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      const fallback = {
+        id: `assistant-error-${Date.now()}`,
+        role: 'assistant',
+        content: 'Falha ao reengajar. Tente novamente.',
+        isError: true,
+      };
+      setChatMessages((cur) => [...cur, fallback]);
+      setChatState('error');
+      setChatBanner(error instanceof Error ? error.message : 'Falha no reengajamento.');
+    }
+  };
+
+  const handleMarkAsPaid = () => {
+    handleSendChatMessage('/pago');
+  };
+
+  const handleResetWithPromise = () => {
+    if (!selectedClient) return;
+    handleStartFlows(selectedClient.id, { simulated_broken_promise: true });
   };
 
   return (
@@ -298,6 +384,7 @@ function App() {
 
       <main className="relative z-10 mx-auto flex min-h-[calc(100vh-112px)] w-full max-w-[1260px] px-4 pb-8 sm:px-6 lg:px-8">
         <HeroSection
+          aiState={aiState}
           chatBanner={chatBanner}
           chatMessages={chatMessages}
           chatState={chatState}
@@ -305,7 +392,11 @@ function App() {
           executionMessage={executionMessage}
           executionState={executionState}
           isChatOpen={isChatOpen}
+          onMarkAsPaid={handleMarkAsPaid}
+          onResetChat={selectedClient ? () => handleStartFlows(selectedClient.id) : null}
+          onResetChatWithPromise={selectedClient ? handleResetWithPromise : null}
           onSendChatMessage={handleSendChatMessage}
+          onSimulateSilence={handleSimulateSilence}
           onStartFlows={handleStartFlows}
           selectedClient={selectedClient}
         />
