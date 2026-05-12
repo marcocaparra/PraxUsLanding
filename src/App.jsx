@@ -27,6 +27,7 @@ const QUICK_SIM_SCRIPTS = {
     steps: [
       { message: 'agora não consigo ver isso não', label: 'Maurício tenta escapar do assunto.', pauseAfter: 950 },
       { message: 'me chama depois, tô no meio de uma coisa', label: 'Ele empurra a conversa para depois.', pauseAfter: 1100 },
+      { type: 'silence', hours: 24, label: 'Passam 24h e a IA retoma a cobrança.', pauseAfter: 1050 },
       { message: 'pra ser sincero eu não sei se vou conseguir pagar esse mês', label: 'A evasão vira objeção financeira.', pauseAfter: 1250 },
       { message: 'qual seria o menor caminho pra resolver sem dor de cabeça?', label: 'Ele busca uma saída simples.', pauseAfter: 1050 },
       { message: 'tem algum desconto se eu fizer no pix?', label: 'Testa condição à vista.', pauseAfter: 1000 },
@@ -61,9 +62,9 @@ const QUICK_SIM_SCRIPTS = {
       [
         { message: 'vixi, apareceu cobrança aqui? explica rapidinho', label: 'Pedro mistura surpresa com pressa.', pauseAfter: 900 },
         { message: 'tô no trabalho, então seja direto por favor', label: 'Força resposta objetiva.', pauseAfter: 850 },
-        { message: 'dá pra parcelar isso?', label: 'Explora opção sem indicar perfil definido.', pauseAfter: 950 },
-        { message: '2x fica melhor pra mim', label: 'Escolhe parcelamento curto.', pauseAfter: 900 },
-        { message: 'manda o boleto da primeira parcela', label: 'Pede dado oficial.', pauseAfter: 850 },
+        { message: 'tenho 1000 agora, dá pra parcelar o resto?', label: 'Propõe entrada parcial e saldo parcelado.', pauseAfter: 1050 },
+        { message: 'se der, deixo o restante pro dia 15', label: 'Adiciona agendamento de pagamento.', pauseAfter: 950 },
+        { message: 'beleza, manda os dados pra entrada', label: 'Pede próximo passo de pagamento.', pauseAfter: 850 },
         { message: '/pago', label: 'Fecha a demo com pagamento registrado.', pauseAfter: 650 },
       ],
       [
@@ -521,10 +522,12 @@ function App() {
       for (let index = 0; index < script.steps.length; index += 1) {
         const step = script.steps[index];
         setQuickSimStep(`${client.name} ${index + 1}/${script.steps.length}: ${step.label}`);
-        const sent = await handleSendChatMessage(step.message, {
-          quick_sim: true,
-          quick_sim_profile: client.profileLabel,
-        }, started.client);
+        const sent = step.type === 'silence'
+          ? await handleSimulateSilence(step.hours || 24, started.client)
+          : await handleSendChatMessage(step.message, {
+              quick_sim: true,
+              quick_sim_profile: client.profileLabel,
+            }, started.client);
         if (controller.signal.aborted || sent?.aborted) throw new DOMException('Quick Sim cancelado', 'AbortError');
         if (!sent?.ok) throw sent?.error || new Error('Quick Sim interrompido.');
         if (sent.result?.isRateLimited) throw new Error('Quick Sim bateu limite de mensagens. Aguarde alguns segundos e rode novamente.');

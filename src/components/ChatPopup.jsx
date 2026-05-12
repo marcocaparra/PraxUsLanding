@@ -185,21 +185,21 @@ function DemoControls({ canMarkPaid, onSimulateSilence, onMarkAsPaid, disabled }
         className="flex items-center gap-1.5 rounded-full border border-[#e4e9f7] bg-white px-2.5 py-1 font-inter text-xs font-medium text-[#5d6885] transition hover:border-[#c0caeb] hover:text-[#1b2750]"
         disabled={disabled}
         onClick={() => onSimulateSilence(24)}
-        title="Simula 24h de silêncio — IA manda mensagem proativa"
+        title="Passa 24h na conversa — a IA retoma lembrando a cobrança"
         type="button"
       >
         <ClockIcon />
-        + 24h silêncio
+        Passar 24h
       </button>
       <button
         className="flex items-center gap-1.5 rounded-full border border-[#e4e9f7] bg-white px-2.5 py-1 font-inter text-xs font-medium text-[#5d6885] transition hover:border-[#c0caeb] hover:text-[#1b2750]"
         disabled={disabled}
         onClick={() => onSimulateSilence(50)}
-        title="Simula 50h de silêncio — faixa 'muito_longo'"
+        title="Passa 50h na conversa — a IA retoma com mais contexto"
         type="button"
       >
         <ClockIcon />
-        + 50h silêncio
+        Passar 50h
       </button>
       <button
         className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-inter text-xs font-medium transition ${
@@ -382,9 +382,9 @@ export function ChatPopup({
                       onClick={() => { setShowResetMenu(false); onResetWithPromise(); }}
                       type="button"
                     >
-                      Simular retomada de promessa
+                      Retomar promessa quebrada
                       <span className="mt-0.5 block font-inter text-[10px] font-normal text-[#93a0c0]">
-                        (cliente havia combinado pagar e não cumpriu)
+                        Inicia como se uma data combinada já tivesse passado
                       </span>
                     </button>
                   )}
