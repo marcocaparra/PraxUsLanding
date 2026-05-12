@@ -47,51 +47,63 @@ function ExecutionStatus({ state, message }) {
   );
 }
 
-function QuickSimControls({ disabled, onRun, onStop, state, step }) {
+function QuickSimControls({ activeClientId, clientProfiles, disabled, onRun, onStop, state, step }) {
   const isRunning = state === 'running';
   const isDone = state === 'done';
   const isError = state === 'error';
-  const statusText = step || 'Roda uma conversa real com a Gabriela: origem, segurança, parcelamento, limite, dados de pagamento e fechamento.';
+  const statusText = step || 'Opcional: rode uma conversa curta, depois deixe os jurados testarem livremente.';
 
   return (
-    <div className={`rounded-[22px] border px-4 py-3 text-left ${
-      isError
-        ? 'border-[#f0d9e0] bg-[#fff8fa]'
-        : isDone
-        ? 'border-[#d9e8e4] bg-[#f7fcfa]'
-        : 'border-[#dedbf9] bg-[linear-gradient(180deg,#fbfaff,#f4f2ff)]'
-    }`}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-inter text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4431a0]">
-            Quick Sim do pitch
-          </p>
-          <p className={`mt-1 font-inter text-sm leading-5 ${
-            isError ? 'text-[#ad3350]' : isDone ? 'text-[#27664f]' : 'text-[#5d6885]'
-          }`}>
-            {statusText}
-          </p>
+    <div className="text-center">
+      <div className={`inline-flex max-w-full flex-col items-center gap-2 rounded-[18px] border px-3 py-2 sm:flex-row ${
+        isError
+          ? 'border-[#f0d9e0] bg-[#fff8fa]'
+          : isDone
+          ? 'border-[#d9e8e4] bg-[#f7fcfa]'
+          : 'border-[#e4e9f7] bg-white/58'
+      }`}>
+        <p className="font-inter text-[10px] font-semibold uppercase tracking-[0.14em] text-[#93a0c0]">
+          Quick Sim opcional
+        </p>
+        <div className="flex flex-wrap justify-center gap-1.5">
+          {clientProfiles.map((client) => {
+            const isActive = activeClientId === client.id;
+
+            return (
+              <button
+                className={`rounded-full border px-2.5 py-1 font-inter text-[11px] font-semibold transition ${
+                  isActive
+                    ? 'border-[#bfcaf2] bg-[#ede9ff] text-[#4431a0]'
+                    : 'border-[#e4e9f7] bg-white text-[#5d6885] hover:border-[#c9d2ef] hover:text-[#1b2750]'
+                } disabled:cursor-not-allowed disabled:opacity-55`}
+                disabled={disabled || isRunning}
+                key={client.id}
+                onClick={() => onRun(client.id)}
+                title={`Rodar simulação guiada de ${client.name}`}
+                type="button"
+              >
+                {client.name}
+              </button>
+            );
+          })}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {isRunning ? (
-            <button
-              className="rounded-full border border-[#f0d9e0] bg-white px-4 py-2 font-inter text-xs font-semibold text-[#ad3350] transition hover:bg-[#fdecef]"
-              onClick={onStop}
-              type="button"
-            >
-              Parar
-            </button>
-          ) : null}
+        {isRunning ? (
           <button
-            className="rounded-full bg-[linear-gradient(135deg,#1b2d61,#4431a0)] px-4 py-2 font-inter text-xs font-semibold text-white shadow-[0_14px_28px_rgba(68,49,160,0.2)] transition hover:brightness-[1.05] disabled:cursor-not-allowed disabled:opacity-55"
-            disabled={disabled || isRunning}
-            onClick={onRun}
+            className="rounded-full border border-[#f0d9e0] bg-white px-2.5 py-1 font-inter text-[11px] font-semibold text-[#ad3350] transition hover:bg-[#fdecef]"
+            onClick={onStop}
             type="button"
           >
-            {isDone ? 'Rodar de novo' : isError ? 'Tentar novamente' : 'Rodar Quick Sim'}
+            Parar
           </button>
-        </div>
+        ) : null}
       </div>
+      {(step || isError || isDone) ? (
+        <p className={`mx-auto mt-1.5 max-w-[620px] font-inter text-[11px] leading-5 ${
+          isError ? 'text-[#ad3350]' : isDone ? 'text-[#27664f]' : 'text-[#6f7b99]'
+        }`}>
+          {statusText}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -114,6 +126,7 @@ export function HeroSection({
   onSimulateSilence,
   onStartFlows,
   onStopQuickSim,
+  quickSimClientId,
   quickSimState,
   quickSimStep,
   selectedClient,
@@ -184,8 +197,10 @@ export function HeroSection({
                 </div>
               </div>
 
-              <div className="mt-5 w-full max-w-[720px]">
+              <div className="mt-3 w-full max-w-[720px]">
                 <QuickSimControls
+                  activeClientId={quickSimClientId}
+                  clientProfiles={clientProfiles}
                   disabled={executionState === 'loading'}
                   onRun={onRunQuickSim}
                   onStop={onStopQuickSim}

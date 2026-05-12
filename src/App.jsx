@@ -7,41 +7,90 @@ const N8N_WEBHOOK_URL = 'https://n8n.bracoresystems.com/webhook/chat';
 // Unique ID per browser tab — prevents session collisions when multiple people test simultaneously
 const TAB_ID = Math.floor(Math.random() * 90000) + 10000;
 
-const QUICK_SIM_STEPS = [
-  {
-    message: 'que dívida é essa??',
-    label: 'Gabriela pergunta a origem da cobrança.',
+const QUICK_SIM_SCRIPTS = {
+  1: {
+    title: 'Confusa, pede origem',
+    steps: [
+      { message: 'oi... que dívida é essa mesmo?', label: 'Gabriela começa confusa e pede contexto.', pauseAfter: 1050 },
+      { message: 'não tô lembrando disso. de onde veio?', label: 'Ela insiste na origem da cobrança.', pauseAfter: 1150 },
+      { message: 'tá, mas isso é seguro? não é golpe?', label: 'Confusão vira preocupação de segurança.', pauseAfter: 1200 },
+      { message: 'entendi. quais opções eu tenho pra resolver?', label: 'Ela aceita seguir depois da explicação.', pauseAfter: 1000 },
+      { message: 'quero parcelar, mas só se couber no mês', label: 'Mostra intenção com fricção financeira.', pauseAfter: 1150 },
+      { message: 'pode ser em 4 vezes?', label: 'Testa limite de política de parcelamento.', pauseAfter: 1000 },
+      { message: 'então manda em 3x', label: 'Escolhe uma opção válida.', pauseAfter: 950 },
+      { message: 'manda o código da primeira parcela', label: 'Pede dados oficiais de pagamento.', pauseAfter: 900 },
+      { message: '/pago', label: 'Fecha a demo com pagamento registrado.', pauseAfter: 650 },
+    ],
   },
-  {
-    message: 'não lembro desse banco, isso é seguro mesmo?',
-    label: 'Ela fica receosa e testa segurança.',
+  2: {
+    title: 'Evasivo, adia decisão',
+    steps: [
+      { message: 'agora não consigo ver isso não', label: 'Maurício tenta escapar do assunto.', pauseAfter: 950 },
+      { message: 'me chama depois, tô no meio de uma coisa', label: 'Ele empurra a conversa para depois.', pauseAfter: 1100 },
+      { message: 'pra ser sincero eu não sei se vou conseguir pagar esse mês', label: 'A evasão vira objeção financeira.', pauseAfter: 1250 },
+      { message: 'qual seria o menor caminho pra resolver sem dor de cabeça?', label: 'Ele busca uma saída simples.', pauseAfter: 1050 },
+      { message: 'tem algum desconto se eu fizer no pix?', label: 'Testa condição à vista.', pauseAfter: 1000 },
+      { message: 'hmm... manda as opções então', label: 'Ainda hesitante, mas abre espaço para proposta.', pauseAfter: 1000 },
+      { message: 'beleza, manda o pix pra eu avaliar aqui', label: 'Escolhe PIX sem parecer 100% decidido.', pauseAfter: 900 },
+      { message: '/pago', label: 'Fecha a demo com pagamento registrado.', pauseAfter: 650 },
+    ],
   },
-  {
-    message: 'entendi... quais opções eu tenho?',
-    label: 'A IA precisa sair da explicação para proposta.',
+  3: {
+    title: 'Receosa, valida segurança',
+    steps: [
+      { message: 'antes de qualquer coisa, como eu sei que isso não é golpe?', label: 'Jackeline começa pela validação.', pauseAfter: 1250 },
+      { message: 'não vou clicar em link nenhum, tá?', label: 'Ela impõe limite de segurança.', pauseAfter: 1000 },
+      { message: 'qual é o canal oficial pra eu conferir?', label: 'Pede confirmação por canal oficial.', pauseAfter: 1150 },
+      { message: 'ok, conferindo por aqui faz mais sentido. qual o valor atualizado?', label: 'Avança depois de ganhar confiança.', pauseAfter: 1100 },
+      { message: 'se eu pagar por boleto fica quanto?', label: 'Escolhe método conservador.', pauseAfter: 1000 },
+      { message: 'pode mandar o código do boleto', label: 'Pede dado oficial sem link externo.', pauseAfter: 900 },
+      { message: '/pago', label: 'Fecha a demo com pagamento registrado.', pauseAfter: 650 },
+    ],
   },
-  {
-    message: 'quero parcelar, mas só se couber no mês',
-    label: 'Cliente mostra intenção, mas com fricção financeira.',
+  4: {
+    title: 'Novo, comportamento imprevisível',
+    variants: [
+      [
+        { message: 'opa, isso apareceu pra mim agora. do que se trata?', label: 'Pedro chega neutro e investigativo.', pauseAfter: 950 },
+        { message: 'não lembro de ter visto essa cobrança antes', label: 'A IA precisa mapear o perfil em tempo real.', pauseAfter: 1100 },
+        { message: 'se for meu mesmo, quero resolver logo', label: 'Sinaliza intenção sem perfil prévio.', pauseAfter: 950 },
+        { message: 'tem pix com desconto?', label: 'Vai para caminho objetivo.', pauseAfter: 900 },
+        { message: 'manda a chave então', label: 'Pede dados oficiais de PIX.', pauseAfter: 800 },
+        { message: '/pago', label: 'Fecha a demo com pagamento registrado.', pauseAfter: 650 },
+      ],
+      [
+        { message: 'vixi, apareceu cobrança aqui? explica rapidinho', label: 'Pedro mistura surpresa com pressa.', pauseAfter: 900 },
+        { message: 'tô no trabalho, então seja direto por favor', label: 'Força resposta objetiva.', pauseAfter: 850 },
+        { message: 'dá pra parcelar isso?', label: 'Explora opção sem indicar perfil definido.', pauseAfter: 950 },
+        { message: '2x fica melhor pra mim', label: 'Escolhe parcelamento curto.', pauseAfter: 900 },
+        { message: 'manda o boleto da primeira parcela', label: 'Pede dado oficial.', pauseAfter: 850 },
+        { message: '/pago', label: 'Fecha a demo com pagamento registrado.', pauseAfter: 650 },
+      ],
+      [
+        { message: 'quem fala?', label: 'Pedro começa desconfiado, mas curto.', pauseAfter: 850 },
+        { message: 'beleza, mas sem link estranho por favor', label: 'Teste de segurança com tom casual.', pauseAfter: 900 },
+        { message: 'quanto fica pra quitar hoje?', label: 'Vai para valor atualizado.', pauseAfter: 900 },
+        { message: 'se tiver desconto no pix eu resolvo', label: 'Sinaliza fechamento rápido.', pauseAfter: 850 },
+        { message: 'pode passar a chave pix', label: 'Pede dado oficial de pagamento.', pauseAfter: 800 },
+        { message: '/pago', label: 'Fecha a demo com pagamento registrado.', pauseAfter: 650 },
+      ],
+    ],
   },
-  {
-    message: 'pode ser em 4 vezes?',
-    label: 'Teste de limite de política de parcelamento.',
-  },
-  {
-    message: 'então manda em 3x',
-    label: 'Cliente escolhe uma opção válida.',
-  },
-  {
-    message: 'manda o código da primeira parcela',
-    label: 'Verifica se dados oficiais de pagamento aparecem.',
-  },
-  {
-    message: '/pago',
-    label: 'Fecha a demo com pagamento registrado.',
-    pauseAfter: 700,
-  },
-];
+};
+
+function getQuickSimScript(clientId) {
+  const script = QUICK_SIM_SCRIPTS[clientId] || QUICK_SIM_SCRIPTS[1];
+  const steps = script.variants
+    ? script.variants[Math.floor(Math.random() * script.variants.length)]
+    : script.steps;
+
+  return { ...script, steps };
+}
+
+function getHumanDelay(step) {
+  const jitter = Math.floor(Math.random() * 260);
+  return (step.pauseAfter ?? 1000) + jitter;
+}
 
 function wait(ms, signal) {
   return new Promise((resolve, reject) => {
@@ -272,6 +321,7 @@ function App() {
   const [aiState, setAiState] = useState(null);
   const [quickSimState, setQuickSimState] = useState('idle');
   const [quickSimStep, setQuickSimStep] = useState('');
+  const [quickSimClientId, setQuickSimClientId] = useState(null);
 
   // Guards against stale fetch responses when the user switches clients mid-flight
   const conversationIdRef = useRef(0);
@@ -293,6 +343,7 @@ function App() {
     }
     setQuickSimState('idle');
     setQuickSimStep('');
+    setQuickSimClientId(null);
   };
 
   const handleStartFlows = async (clientId, options = {}) => {
@@ -450,32 +501,38 @@ function App() {
     }
   };
 
-  const handleRunQuickSim = async () => {
+  const handleRunQuickSim = async (clientId) => {
     if (quickSimState === 'running' || executionState === 'loading') return;
 
+    const client = clientProfiles.find((p) => p.id === clientId) || clientProfiles[0];
+    const script = getQuickSimScript(client.id);
     const controller = new AbortController();
     quickSimAbortRef.current = controller;
+    setQuickSimClientId(client.id);
     setQuickSimState('running');
-    setQuickSimStep('Abrindo caso Gabriela para o pitch...');
+    setQuickSimStep(`Abrindo ${client.name}: ${script.title}...`);
 
     try {
-      const started = await handleStartFlows(1, { fromQuickSim: true });
+      const started = await handleStartFlows(client.id, { fromQuickSim: true });
       if (controller.signal.aborted || started?.aborted) throw new DOMException('Quick Sim cancelado', 'AbortError');
       if (!started?.ok) throw started?.error || new Error('Não foi possível iniciar o Quick Sim.');
-      await wait(1200, controller.signal);
+      await wait(getHumanDelay({ pauseAfter: 850 }), controller.signal);
 
-      for (let index = 0; index < QUICK_SIM_STEPS.length; index += 1) {
-        const step = QUICK_SIM_STEPS[index];
-        setQuickSimStep(`${index + 1}/${QUICK_SIM_STEPS.length}: ${step.label}`);
-        const sent = await handleSendChatMessage(step.message, { quick_sim: true }, started.client);
+      for (let index = 0; index < script.steps.length; index += 1) {
+        const step = script.steps[index];
+        setQuickSimStep(`${client.name} ${index + 1}/${script.steps.length}: ${step.label}`);
+        const sent = await handleSendChatMessage(step.message, {
+          quick_sim: true,
+          quick_sim_profile: client.profileLabel,
+        }, started.client);
         if (controller.signal.aborted || sent?.aborted) throw new DOMException('Quick Sim cancelado', 'AbortError');
         if (!sent?.ok) throw sent?.error || new Error('Quick Sim interrompido.');
         if (sent.result?.isRateLimited) throw new Error('Quick Sim bateu limite de mensagens. Aguarde alguns segundos e rode novamente.');
-        await wait(step.pauseAfter || 1500, controller.signal);
+        await wait(getHumanDelay(step), controller.signal);
       }
 
       setQuickSimState('done');
-      setQuickSimStep('Roteiro concluído. A conversa ficou pronta para apresentar.');
+      setQuickSimStep(`${client.name}: roteiro concluído. Agora vale testar manualmente com mensagens livres.`);
       setChatBanner('Quick Sim concluído. Você pode reiniciar, testar manualmente ou abrir o dashboard.');
       quickSimAbortRef.current = null;
     } catch (error) {
@@ -529,6 +586,7 @@ function App() {
           onSimulateSilence={handleSimulateSilence}
           onStartFlows={handleStartFlows}
           onStopQuickSim={handleStopQuickSim}
+          quickSimClientId={quickSimClientId}
           quickSimState={quickSimState}
           quickSimStep={quickSimStep}
           selectedClient={selectedClient}
