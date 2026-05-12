@@ -47,6 +47,55 @@ function ExecutionStatus({ state, message }) {
   );
 }
 
+function QuickSimControls({ disabled, onRun, onStop, state, step }) {
+  const isRunning = state === 'running';
+  const isDone = state === 'done';
+  const isError = state === 'error';
+  const statusText = step || 'Roda uma conversa real com a Gabriela: origem, segurança, parcelamento, limite, dados de pagamento e fechamento.';
+
+  return (
+    <div className={`rounded-[22px] border px-4 py-3 text-left ${
+      isError
+        ? 'border-[#f0d9e0] bg-[#fff8fa]'
+        : isDone
+        ? 'border-[#d9e8e4] bg-[#f7fcfa]'
+        : 'border-[#dedbf9] bg-[linear-gradient(180deg,#fbfaff,#f4f2ff)]'
+    }`}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-inter text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4431a0]">
+            Quick Sim do pitch
+          </p>
+          <p className={`mt-1 font-inter text-sm leading-5 ${
+            isError ? 'text-[#ad3350]' : isDone ? 'text-[#27664f]' : 'text-[#5d6885]'
+          }`}>
+            {statusText}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {isRunning ? (
+            <button
+              className="rounded-full border border-[#f0d9e0] bg-white px-4 py-2 font-inter text-xs font-semibold text-[#ad3350] transition hover:bg-[#fdecef]"
+              onClick={onStop}
+              type="button"
+            >
+              Parar
+            </button>
+          ) : null}
+          <button
+            className="rounded-full bg-[linear-gradient(135deg,#1b2d61,#4431a0)] px-4 py-2 font-inter text-xs font-semibold text-white shadow-[0_14px_28px_rgba(68,49,160,0.2)] transition hover:brightness-[1.05] disabled:cursor-not-allowed disabled:opacity-55"
+            disabled={disabled || isRunning}
+            onClick={onRun}
+            type="button"
+          >
+            {isDone ? 'Rodar de novo' : isError ? 'Tentar novamente' : 'Rodar Quick Sim'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function HeroSection({
   aiState,
   chatBanner,
@@ -56,12 +105,17 @@ export function HeroSection({
   executionMessage,
   executionState,
   isChatOpen,
+  isQuickSimRunning,
   onMarkAsPaid,
+  onRunQuickSim,
   onResetChat,
   onResetChatWithPromise,
   onSendChatMessage,
   onSimulateSilence,
   onStartFlows,
+  onStopQuickSim,
+  quickSimState,
+  quickSimStep,
   selectedClient,
 }) {
   return (
@@ -130,6 +184,16 @@ export function HeroSection({
                 </div>
               </div>
 
+              <div className="mt-5 w-full max-w-[720px]">
+                <QuickSimControls
+                  disabled={executionState === 'loading'}
+                  onRun={onRunQuickSim}
+                  onStop={onStopQuickSim}
+                  state={quickSimState}
+                  step={quickSimStep}
+                />
+              </div>
+
               <div className="mt-5 w-full max-w-[560px]">
                 <ExecutionStatus message={executionMessage} state={executionState} />
               </div>
@@ -148,6 +212,7 @@ export function HeroSection({
                     onResetWithPromise={onResetChatWithPromise}
                     onSendMessage={onSendChatMessage}
                     onSimulateSilence={onSimulateSilence}
+                    isAutomationRunning={isQuickSimRunning}
                     statusMessage={chatBanner}
                   />
                 </div>

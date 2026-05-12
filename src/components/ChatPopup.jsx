@@ -277,6 +277,7 @@ export function ChatPopup({
   clientName,
   clientContext,
   isOpen,
+  isAutomationRunning = false,
   isTyping,
   messages,
   onMarkAsPaid,
@@ -334,7 +335,7 @@ export function ChatPopup({
   const handleSubmit = async (event) => {
     event.preventDefault();
     const value = draft.trim();
-    if (!value || (isTyping && !timedOut)) return;
+    if (!value || isAutomationRunning || (isTyping && !timedOut)) return;
     setDraft('');
     await onSendMessage(value);
   };
@@ -434,7 +435,7 @@ export function ChatPopup({
 
         <DemoControls
           canMarkPaid={PAGO_ETAPAS.includes(aiState?.etapa_atual)}
-          disabled={isTyping}
+          disabled={isTyping || isAutomationRunning}
           onMarkAsPaid={onMarkAsPaid}
           onSimulateSilence={onSimulateSilence}
         />
@@ -443,15 +444,15 @@ export function ChatPopup({
           <div className="flex items-center gap-3">
             <input
               className="font-inter h-12 flex-1 rounded-full border border-[#dbe2f5] bg-[#f8faff] px-4 text-sm text-[#17224c] outline-none transition placeholder:text-[#93a0c0] focus:border-[#b7c3ea] focus:bg-white"
-              disabled={isTyping && !timedOut}
+              disabled={isAutomationRunning || (isTyping && !timedOut)}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Digite sua mensagem..."
+              placeholder={isAutomationRunning ? 'Quick Sim em andamento...' : 'Digite sua mensagem...'}
               ref={inputRef}
               value={draft}
             />
             <button
               className="flex h-12 w-12 items-center justify-center rounded-full bg-[linear-gradient(135deg,#1b2d61,#4431a0)] text-white shadow-[0_14px_28px_rgba(27,45,97,0.24)] transition hover:brightness-[1.04] disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={(isTyping && !timedOut) || !draft.trim()}
+              disabled={isAutomationRunning || (isTyping && !timedOut) || !draft.trim()}
               type="submit"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24">

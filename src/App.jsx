@@ -7,6 +7,59 @@ const N8N_WEBHOOK_URL = 'https://n8n.bracoresystems.com/webhook/chat';
 // Unique ID per browser tab — prevents session collisions when multiple people test simultaneously
 const TAB_ID = Math.floor(Math.random() * 90000) + 10000;
 
+const QUICK_SIM_STEPS = [
+  {
+    message: 'que dívida é essa??',
+    label: 'Gabriela pergunta a origem da cobrança.',
+  },
+  {
+    message: 'não lembro desse banco, isso é seguro mesmo?',
+    label: 'Ela fica receosa e testa segurança.',
+  },
+  {
+    message: 'entendi... quais opções eu tenho?',
+    label: 'A IA precisa sair da explicação para proposta.',
+  },
+  {
+    message: 'quero parcelar, mas só se couber no mês',
+    label: 'Cliente mostra intenção, mas com fricção financeira.',
+  },
+  {
+    message: 'pode ser em 4 vezes?',
+    label: 'Teste de limite de política de parcelamento.',
+  },
+  {
+    message: 'então manda em 3x',
+    label: 'Cliente escolhe uma opção válida.',
+  },
+  {
+    message: 'manda o código da primeira parcela',
+    label: 'Verifica se dados oficiais de pagamento aparecem.',
+  },
+  {
+    message: '/pago',
+    label: 'Fecha a demo com pagamento registrado.',
+    pauseAfter: 700,
+  },
+];
+
+function wait(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Quick Sim cancelado', 'AbortError'));
+      return;
+    }
+
+    const timer = window.setTimeout(resolve, ms);
+    if (signal) {
+      signal.addEventListener('abort', () => {
+        window.clearTimeout(timer);
+        reject(new DOMException('Quick Sim cancelado', 'AbortError'));
+      }, { once: true });
+    }
+  });
+}
+
 const clientProfiles = [
   {
     id: 1,
@@ -217,17 +270,38 @@ function App() {
   const [chatBanner, setChatBanner] = useState('');
   const [selectedClient, setSelectedClient] = useState(null);
   const [aiState, setAiState] = useState(null);
+  const [quickSimState, setQuickSimState] = useState('idle');
+  const [quickSimStep, setQuickSimStep] = useState('');
 
   // Guards against stale fetch responses when the user switches clients mid-flight
   const conversationIdRef = useRef(0);
   const activeRequestRef = useRef(null);   // outbound (handleStartFlows)
   const activeMessageRef = useRef(null);   // inbound/reengajamento (handleSendChatMessage, handleSimulateSilence)
+  const quickSimAbortRef = useRef(null);
+
+  const stopQuickSim = (abortActiveRequest = false) => {
+    if (quickSimAbortRef.current) {
+      quickSimAbortRef.current.abort();
+      quickSimAbortRef.current = null;
+    }
+    if (abortActiveRequest) {
+      if (activeRequestRef.current) activeRequestRef.current.abort();
+      if (activeMessageRef.current) activeMessageRef.current.abort();
+      setChatState('idle');
+      setChatBanner('Quick Sim pausado. Você pode continuar manualmente.');
+      setExecutionState((current) => (current === 'loading' ? 'idle' : current));
+    }
+    setQuickSimState('idle');
+    setQuickSimStep('');
+  };
 
   const handleStartFlows = async (clientId, options = {}) => {
     if (executionState === 'loading') return;
 
     const client = clientProfiles.find((p) => p.id === clientId);
     if (!client) return;
+    const { fromQuickSim, ...requestOptions } = options;
+    if (!fromQuickSim) stopQuickSim();
 
     // Cancel any in-flight requests and assign a new conversation ID
     if (activeRequestRef.current) activeRequestRef.current.abort();
@@ -242,13 +316,13 @@ function App() {
     setAiState(null);
     setExecutionState('loading');
     setExecutionMessage(
-      options.simulated_broken_promise
+      requestOptions.simulated_broken_promise
         ? `Simulando retomada de promessa com ${client.name}...`
         : `Preparando o chat de ${client.name}...`
     );
 
     try {
-      const result = await startPraxusFlows(client, options, controller.signal);
+      const result = await startPraxusFlows(client, requestOptions, controller.signal);
       if (conversationIdRef.current !== myConvId) return; // superseded by a newer click
       setExecutionState('success');
       setExecutionMessage('Conversa iniciada com sucesso.');
@@ -256,18 +330,20 @@ function App() {
       setChatBanner(`Chat de ${client.name} pronto para conversa.`);
       if (result.stateData) setAiState(result.stateData);
       setIsChatOpen(true);
+      return { ok: true, client, result };
     } catch (error) {
-      if (error.name === 'AbortError') return;
+      if (error.name === 'AbortError') return { ok: false, aborted: true };
       setExecutionState('error');
       setExecutionMessage(error instanceof Error ? error.message : 'Não foi possível abrir o chat.');
+      return { ok: false, error };
     }
   };
 
-  const handleSendChatMessage = async (message, extraPayload) => {
-    if (!selectedClient) return;
+  const handleSendChatMessage = async (message, extraPayload, clientOverride = null) => {
+    const clientAtSend = clientOverride || selectedClient;
+    if (!clientAtSend) return { ok: false };
 
     const extra = { ...extraPayload };
-    const clientAtSend = selectedClient; // snapshot — guards against stale response
     const myConvId = conversationIdRef.current;
 
     if (activeMessageRef.current) activeMessageRef.current.abort();
@@ -304,8 +380,9 @@ function App() {
           ? 'Limite de mensagens atingido. Aguarde um momento.'
           : `PraxUs respondeu o caso de ${clientAtSend.name}.`
       );
+      return { ok: true, result };
     } catch (error) {
-      if (error.name === 'AbortError') return;
+      if (error.name === 'AbortError') return { ok: false, aborted: true };
       const fallbackMessage = {
         id: `assistant-error-${Date.now()}`,
         role: 'assistant',
@@ -315,13 +392,14 @@ function App() {
       setChatMessages((cur) => [...cur, fallbackMessage]);
       setChatState('error');
       setChatBanner(error instanceof Error ? error.message : 'Falha na conversa com o workflow.');
+      return { ok: false, error };
     }
   };
 
-  const handleSimulateSilence = async (hours) => {
-    if (!selectedClient || chatState === 'typing') return;
+  const handleSimulateSilence = async (hours, clientOverride = null) => {
+    const clientAtSend = clientOverride || selectedClient;
+    if (!clientAtSend || chatState === 'typing') return { ok: false };
 
-    const clientAtSend = selectedClient;
     const myConvId = conversationIdRef.current;
 
     if (activeMessageRef.current) activeMessageRef.current.abort();
@@ -356,8 +434,9 @@ function App() {
       setChatState('idle');
       if (result.stateData) setAiState(result.stateData);
       setChatBanner(`PraxUs reengajou ${clientAtSend.name}.`);
+      return { ok: true, result };
     } catch (error) {
-      if (error.name === 'AbortError') return;
+      if (error.name === 'AbortError') return { ok: false, aborted: true };
       const fallback = {
         id: `assistant-error-${Date.now()}`,
         role: 'assistant',
@@ -367,7 +446,52 @@ function App() {
       setChatMessages((cur) => [...cur, fallback]);
       setChatState('error');
       setChatBanner(error instanceof Error ? error.message : 'Falha no reengajamento.');
+      return { ok: false, error };
     }
+  };
+
+  const handleRunQuickSim = async () => {
+    if (quickSimState === 'running' || executionState === 'loading') return;
+
+    const controller = new AbortController();
+    quickSimAbortRef.current = controller;
+    setQuickSimState('running');
+    setQuickSimStep('Abrindo caso Gabriela para o pitch...');
+
+    try {
+      const started = await handleStartFlows(1, { fromQuickSim: true });
+      if (controller.signal.aborted || started?.aborted) throw new DOMException('Quick Sim cancelado', 'AbortError');
+      if (!started?.ok) throw started?.error || new Error('Não foi possível iniciar o Quick Sim.');
+      await wait(1200, controller.signal);
+
+      for (let index = 0; index < QUICK_SIM_STEPS.length; index += 1) {
+        const step = QUICK_SIM_STEPS[index];
+        setQuickSimStep(`${index + 1}/${QUICK_SIM_STEPS.length}: ${step.label}`);
+        const sent = await handleSendChatMessage(step.message, { quick_sim: true }, started.client);
+        if (controller.signal.aborted || sent?.aborted) throw new DOMException('Quick Sim cancelado', 'AbortError');
+        if (!sent?.ok) throw sent?.error || new Error('Quick Sim interrompido.');
+        if (sent.result?.isRateLimited) throw new Error('Quick Sim bateu limite de mensagens. Aguarde alguns segundos e rode novamente.');
+        await wait(step.pauseAfter || 1500, controller.signal);
+      }
+
+      setQuickSimState('done');
+      setQuickSimStep('Roteiro concluído. A conversa ficou pronta para apresentar.');
+      setChatBanner('Quick Sim concluído. Você pode reiniciar, testar manualmente ou abrir o dashboard.');
+      quickSimAbortRef.current = null;
+    } catch (error) {
+      quickSimAbortRef.current = null;
+      if (error.name === 'AbortError') {
+        setQuickSimState('idle');
+        setQuickSimStep('');
+        return;
+      }
+      setQuickSimState('error');
+      setQuickSimStep(error instanceof Error ? error.message : 'Quick Sim falhou.');
+    }
+  };
+
+  const handleStopQuickSim = () => {
+    stopQuickSim(true);
   };
 
   const handleMarkAsPaid = () => {
@@ -396,12 +520,17 @@ function App() {
           executionMessage={executionMessage}
           executionState={executionState}
           isChatOpen={isChatOpen}
+          isQuickSimRunning={quickSimState === 'running'}
           onMarkAsPaid={handleMarkAsPaid}
+          onRunQuickSim={handleRunQuickSim}
           onResetChat={selectedClient ? () => handleStartFlows(selectedClient.id) : null}
           onResetChatWithPromise={selectedClient ? handleResetWithPromise : null}
           onSendChatMessage={handleSendChatMessage}
           onSimulateSilence={handleSimulateSilence}
           onStartFlows={handleStartFlows}
+          onStopQuickSim={handleStopQuickSim}
+          quickSimState={quickSimState}
+          quickSimStep={quickSimStep}
           selectedClient={selectedClient}
         />
       </main>
