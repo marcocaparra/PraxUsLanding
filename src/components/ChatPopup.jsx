@@ -11,6 +11,12 @@ const ETAPA_LABELS = {
   negociacao_desconto: 'Negociação',
   agendamento_pagamento: 'Agendamento',
   contorno_objecao_financeira: 'Contorno financeiro',
+  validacao_pagamento: 'Validação de comprovante',
+  risco_fraude: 'Proteção antifraude',
+  opt_out: 'Contato pausado',
+  pedido_atendente: 'Atendente humano',
+  pedido_canal: 'Canal solicitado',
+  consulta_terceiro: 'Consulta externa',
   baixa_friccao_1: 'Baixa fricção',
   baixa_friccao_2: 'Baixa fricção II',
   investigacao_neutra: 'Investigação',
@@ -56,6 +62,12 @@ const ETAPA_BASE_PCT = {
   baixa_friccao_1: 14,
   baixa_friccao_2: 9,
   contorno_objecao_financeira: 48,
+  validacao_pagamento: 82,
+  risco_fraude: 6,
+  opt_out: 3,
+  pedido_atendente: 18,
+  pedido_canal: 24,
+  consulta_terceiro: 12,
   negociacao_desconto: 56,
   agendamento_pagamento: 62,
   proposta_pagamento: 67,
@@ -244,7 +256,12 @@ function MessageBubble({ message }) {
           {isAssistant ? (isRateLimited ? 'Limite de mensagens' : 'PraxUs AI') : 'Você'}
         </p>
         <p className="mt-1 text-sm leading-6">{message.content}</p>
-        {message.usou_fallback ? (
+        {message.safeFallback ? (
+          <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#fdecef] px-2 py-0.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ad3350]" />
+            <span className="font-inter text-[10px] font-semibold text-[#ad3350]">saída bloqueada</span>
+          </div>
+        ) : message.usou_fallback ? (
           <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#fff3e0] px-2 py-0.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#f57c00]" />
             <span className="font-inter text-[10px] font-semibold text-[#e65100]">modo seguro</span>

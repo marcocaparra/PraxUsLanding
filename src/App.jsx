@@ -122,6 +122,8 @@ function extractStateData(data) {
     rate_limited: data.rate_limited || false,
     usou_fallback: data.usou_fallback || false,
     valor_invalido_detectado: data.valor_invalido_detectado || false,
+    resposta_semantica_invalida: data.resposta_semantica_invalida || false,
+    saida_segura_invalida_detectada: data.saida_segura_invalida_detectada || false,
   };
 }
 
@@ -290,6 +292,7 @@ function App() {
         role: 'assistant',
         content: result.reply,
         usou_fallback: result.stateData?.usou_fallback || false,
+        safeFallback: result.stateData?.saida_segura_invalida_detectada || false,
         isRateLimited: result.isRateLimited || false,
       };
 
@@ -346,6 +349,7 @@ function App() {
         role: 'assistant',
         content: result.reply,
         usou_fallback: result.stateData?.usou_fallback || false,
+        safeFallback: result.stateData?.saida_segura_invalida_detectada || false,
         isRateLimited: result.isRateLimited || false,
       };
       setChatMessages((cur) => [...cur, assistantMessage]);
