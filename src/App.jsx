@@ -7,6 +7,14 @@ const N8N_WEBHOOK_URL = 'https://n8n.bracoresystems.com/webhook/chat';
 // Unique ID per browser tab — prevents session collisions when multiple people test simultaneously
 const TAB_ID = Math.floor(Math.random() * 90000) + 10000;
 
+function createSessionSeed() {
+  return Math.floor(Math.random() * 90000) + 10000;
+}
+
+function buildClientSessionId(client, sessionSeed) {
+  return client.sessionId * 100000 + sessionSeed;
+}
+
 const QUICK_SIM_SCRIPTS = {
   1: {
     title: 'Confusa, pede origem',
@@ -174,11 +182,11 @@ function tryParseJson(value) {
   }
 }
 
-async function startPraxusFlows(client, extraPayload = {}, signal) {
+async function startPraxusFlows(client, extraPayload = {}, signal, sessionSeed = TAB_ID) {
   const payload = {
     flow_type: 'outbound',
     id_cliente: client.id,
-    session_id: client.sessionId * 100000 + TAB_ID,
+    session_id: buildClientSessionId(client, sessionSeed),
     message: '',
     client_name: client.name,
     ...extraPayload,
@@ -249,11 +257,11 @@ function getChatReplyFromPayload(payload) {
   );
 }
 
-async function sendChatMessageToN8n(message, client, extraPayload, signal) {
+async function sendChatMessageToN8n(message, client, extraPayload, signal, sessionSeed = TAB_ID) {
   const payload = {
     flow_type: 'inbound',
     id_cliente: client.id,
-    session_id: client.sessionId * 100000 + TAB_ID,
+    session_id: buildClientSessionId(client, sessionSeed),
     message,
     client_name: client.name,
     ...extraPayload,
@@ -329,6 +337,7 @@ function App() {
   const activeRequestRef = useRef(null);   // outbound (handleStartFlows)
   const activeMessageRef = useRef(null);   // inbound/reengajamento (handleSendChatMessage, handleSimulateSilence)
   const quickSimAbortRef = useRef(null);
+  const sessionSeedRef = useRef(TAB_ID);
 
   const stopQuickSim = (abortActiveRequest = false) => {
     if (quickSimAbortRef.current) {
@@ -361,6 +370,8 @@ function App() {
     const controller = new AbortController();
     activeRequestRef.current = controller;
     const myConvId = ++conversationIdRef.current;
+    const nextSessionSeed = createSessionSeed();
+    sessionSeedRef.current = nextSessionSeed;
 
     setSelectedClient(client);
     setIsChatOpen(false);
@@ -374,7 +385,7 @@ function App() {
     );
 
     try {
-      const result = await startPraxusFlows(client, requestOptions, controller.signal);
+      const result = await startPraxusFlows(client, requestOptions, controller.signal, nextSessionSeed);
       if (conversationIdRef.current !== myConvId) return; // superseded by a newer click
       setExecutionState('success');
       setExecutionMessage('Conversa iniciada com sucesso.');
@@ -412,7 +423,7 @@ function App() {
     setChatBanner(`PraxUs está respondendo o caso de ${clientAtSend.name}...`);
 
     try {
-      const result = await sendChatMessageToN8n(message, clientAtSend, extra, msgController.signal);
+      const result = await sendChatMessageToN8n(message, clientAtSend, extra, msgController.signal, sessionSeedRef.current);
       if (conversationIdRef.current !== myConvId) return; // client changed mid-flight
 
       const assistantMessage = {
@@ -471,7 +482,7 @@ function App() {
       const result = await sendChatMessageToN8n('', clientAtSend, {
         flow_type: 'reengajamento',
         simulated_silence_hours: hours,
-      }, msgController.signal);
+      }, msgController.signal, sessionSeedRef.current);
       if (conversationIdRef.current !== myConvId) return;
 
       const assistantMessage = {
