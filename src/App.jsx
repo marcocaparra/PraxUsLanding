@@ -311,6 +311,8 @@ async function sendChatMessageToN8n(message, client, extraPayload, signal, sessi
 }
 
 function App() {
+  const isStandalone = typeof window !== 'undefined' && window.location.pathname === '/chat';
+
   useEffect(() => {
     // Warmup silencioso — acorda o n8n para eliminar cold-start no primeiro request real
     fetch(N8N_WEBHOOK_URL, {
@@ -319,6 +321,19 @@ function App() {
       body: JSON.stringify({ flow_type: 'warmup', id_cliente: 0, session_id: 0, message: '' }),
     }).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+
+    const { body, documentElement } = document;
+    body.classList.toggle('chat-standalone-route', isStandalone);
+    documentElement.classList.toggle('chat-standalone-route', isStandalone);
+
+    return () => {
+      body.classList.remove('chat-standalone-route');
+      documentElement.classList.remove('chat-standalone-route');
+    };
+  }, [isStandalone]);
 
   const [executionState, setExecutionState] = useState('idle');
   const [executionMessage, setExecutionMessage] = useState('');
@@ -574,6 +589,43 @@ function App() {
     handleStartFlows(selectedClient.id, { simulated_broken_promise: true });
   };
 
+  const heroSection = (
+    <HeroSection
+      aiState={aiState}
+      chatBanner={chatBanner}
+      chatMessages={chatMessages}
+      chatState={chatState}
+      clientProfiles={clientProfiles}
+      executionMessage={executionMessage}
+      executionState={executionState}
+      isChatOpen={isChatOpen}
+      isQuickSimRunning={quickSimState === 'running'}
+      onMarkAsPaid={handleMarkAsPaid}
+      onRunQuickSim={handleRunQuickSim}
+      onResetChat={selectedClient ? () => handleStartFlows(selectedClient.id) : null}
+      onResetChatWithPromise={selectedClient ? handleResetWithPromise : null}
+      onSendChatMessage={handleSendChatMessage}
+      onSimulateSilence={handleSimulateSilence}
+      onStartFlows={handleStartFlows}
+      onStopQuickSim={handleStopQuickSim}
+      quickSimClientId={quickSimClientId}
+      quickSimState={quickSimState}
+      quickSimStep={quickSimStep}
+      selectedClient={selectedClient}
+      standalone={isStandalone}
+    />
+  );
+
+  if (isStandalone) {
+    return (
+      <div className="relative min-h-screen text-[#0f1736]">
+        <main className="relative z-10">
+          {heroSection}
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="relative overflow-hidden text-[#0f1736]">
       <div className="grid-halo" />
@@ -582,29 +634,7 @@ function App() {
       <Header />
 
       <main className="relative z-10 mx-auto flex min-h-[calc(100vh-112px)] w-full max-w-[1260px] px-4 pb-8 sm:px-6 lg:px-8">
-        <HeroSection
-          aiState={aiState}
-          chatBanner={chatBanner}
-          chatMessages={chatMessages}
-          chatState={chatState}
-          clientProfiles={clientProfiles}
-          executionMessage={executionMessage}
-          executionState={executionState}
-          isChatOpen={isChatOpen}
-          isQuickSimRunning={quickSimState === 'running'}
-          onMarkAsPaid={handleMarkAsPaid}
-          onRunQuickSim={handleRunQuickSim}
-          onResetChat={selectedClient ? () => handleStartFlows(selectedClient.id) : null}
-          onResetChatWithPromise={selectedClient ? handleResetWithPromise : null}
-          onSendChatMessage={handleSendChatMessage}
-          onSimulateSilence={handleSimulateSilence}
-          onStartFlows={handleStartFlows}
-          onStopQuickSim={handleStopQuickSim}
-          quickSimClientId={quickSimClientId}
-          quickSimState={quickSimState}
-          quickSimStep={quickSimStep}
-          selectedClient={selectedClient}
-        />
+        {heroSection}
       </main>
     </div>
   );

@@ -130,26 +130,130 @@ export function HeroSection({
   quickSimState,
   quickSimStep,
   selectedClient,
+  standalone = false,
 }) {
+  if (standalone) {
+    return (
+      <section className="min-h-screen w-full bg-[radial-gradient(circle_at_top_right,rgba(68,49,160,0.1),transparent_36%),linear-gradient(180deg,#f8faff,#f3f6ff)] px-4 pb-8 pt-6 sm:px-6 lg:px-8" id="top">
+        <div className="mx-auto flex max-w-[1260px] flex-col gap-6">
+
+          {/* Cabeçalho */}
+          <div className="text-center">
+            <a className="inline-flex items-center gap-2.5" href="/">
+              <img alt="PraxUs AI" className="h-8 w-8 rounded-xl object-contain" src="/praxus-logo.png" />
+              <p className="font-display text-[1.1rem] font-semibold tracking-[-0.04em] text-[#101938]">
+                PraxUs <span className="text-[#4431a0]">AI</span>
+              </p>
+            </a>
+            <h1 className="mt-4 font-display text-[1.7rem] font-semibold tracking-[-0.04em] text-[#101938] sm:text-[2rem]">
+              Demonstração de cobrança com IA
+            </h1>
+            <p className="mx-auto mt-2 max-w-[560px] text-sm leading-7 text-[#5d6885] sm:text-base">
+              Escolha um perfil de devedor abaixo para iniciar uma simulação real. A IA adapta o canal, o tom e a estratégia automaticamente.
+            </p>
+          </div>
+
+          {/* Seleção de perfil */}
+          <div className="rounded-[28px] border border-[#e4e9f7] bg-white/92 p-5 shadow-[0_8px_32px_rgba(16,25,56,0.07)] sm:p-6">
+            <p className="mb-4 text-center font-inter text-xs font-semibold uppercase tracking-[0.18em] text-[#4431a0]">
+              Iniciar fluxo como:
+            </p>
+            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+              {clientProfiles.map((client) => {
+                const isSelected = selectedClient?.id === client.id;
+                return (
+                  <button
+                    className={`min-w-0 cursor-pointer rounded-[20px] border px-4 py-4 text-left transition duration-300 hover:-translate-y-0.5 hover:scale-[1.01] ${
+                      isSelected
+                        ? 'border-[#bfcaf2] bg-[linear-gradient(180deg,#f6f4ff,#eef2ff)] shadow-[0_16px_32px_rgba(68,49,160,0.16)]'
+                        : 'border-[#e4e9f7] bg-white shadow-[0_4px_16px_rgba(15,23,54,0.05)] hover:border-[#cfd8f0] hover:shadow-[0_12px_28px_rgba(15,23,54,0.1)]'
+                    }`}
+                    key={client.id}
+                    onClick={() => onStartFlows(client.id)}
+                    type="button"
+                  >
+                    <p className="font-display text-base font-semibold tracking-[-0.02em] text-[#101938]">
+                      {client.name}
+                    </p>
+                    <p className="mt-0.5 font-inter text-xs italic text-[#7080a0]">
+                      {client.profileLabel}
+                    </p>
+                    <p className="mt-2 font-inter text-xs leading-5 text-[#5d6885]">
+                      {client.debtAmount} · {client.overdueDays} de atraso
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-4">
+              <ExecutionStatus message={executionMessage} state={executionState} />
+            </div>
+          </div>
+
+          {/* Área do chat */}
+          {isChatOpen ? (
+            <div className="rounded-[28px] border border-[#e4e9f7] bg-white shadow-[0_8px_32px_rgba(16,25,56,0.07)]">
+              <ChatPopup
+                aiState={aiState}
+                clientName={selectedClient?.name}
+                clientContext={selectedClient?.openingMessage}
+                expanded
+                isAutomationRunning={isQuickSimRunning}
+                isOpen={isChatOpen}
+                isTyping={chatState === 'typing'}
+                messages={chatMessages}
+                onMarkAsPaid={onMarkAsPaid}
+                onReset={onResetChat}
+                onResetWithPromise={onResetChatWithPromise}
+                onSendMessage={onSendChatMessage}
+                onSimulateSilence={onSimulateSilence}
+                showAiStatePanel={false}
+                showClientContext={false}
+                statusMessage={chatBanner}
+              />
+            </div>
+          ) : (
+            <div className="flex min-h-[320px] items-center justify-center rounded-[28px] border border-[#e4e9f7] bg-[radial-gradient(circle_at_top,rgba(68,49,160,0.06),transparent_52%)] p-8 text-center">
+              <div className="max-w-[480px]">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(135deg,#352483,#4431a0)]">
+                  <svg className="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24">
+                    <path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+                  </svg>
+                </div>
+                <p className="font-display text-xl font-semibold text-[#101938]">
+                  Escolha um perfil acima para começar
+                </p>
+                <p className="mx-auto mt-2 max-w-[360px] text-sm leading-7 text-[#5d6885]">
+                  A conversa abrirá aqui assim que você selecionar um devedor. Cada perfil usa um tom e estratégia diferentes.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className="section-shell gradient-stroke my-4 flex w-full min-w-0 items-center rounded-[28px] px-4 py-6 sm:rounded-[38px] sm:px-8 sm:py-9 lg:px-12 lg:py-10" id="top">
+    <section className={`section-shell gradient-stroke my-4 flex w-full min-w-0 items-center px-4 py-6 sm:px-8 sm:py-9 lg:px-12 lg:py-10 ${standalone ? 'rounded-[34px] sm:rounded-[44px]' : 'rounded-[28px] sm:rounded-[38px]'}`} id="top">
       <div className="pointer-events-none absolute left-0 top-0 h-52 w-52 rounded-full bg-[#4431a0]/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-0 h-56 w-56 rounded-full bg-[#1b2d61]/10 blur-3xl" />
 
       <div className="relative z-10 flex w-full flex-col gap-8">
-        <div className="mx-auto flex max-w-[920px] min-w-0 flex-col items-center text-center">
-          <h1 className="animated-hero-line font-display mt-2 max-w-[340px] text-[2.8rem] font-semibold leading-[1.1] tracking-[-0.01em] sm:max-w-[620px] sm:text-6xl sm:tracking-[-0.02em] lg:text-[4.1rem]">
+        <div className={`mx-auto flex min-w-0 flex-col items-center text-center ${standalone ? 'max-w-[1060px]' : 'max-w-[920px]'}`}>
+          <h1 className={`animated-hero-line font-display mt-2 font-semibold leading-[1.1] tracking-[-0.01em] sm:tracking-[-0.02em] ${standalone ? 'max-w-[760px] text-[3rem] sm:text-[4.6rem] lg:text-[5rem]' : 'max-w-[340px] text-[2.8rem] sm:max-w-[620px] sm:text-6xl lg:text-[4.1rem]'}`}>
             Quanto custa cobrar sem estratégia e antecipação?
           </h1>
 
-          <p className="mt-5 max-w-[760px] text-base leading-7 text-[#58627f] sm:text-xl sm:leading-8 lg:max-w-[840px]">
+          <p className={`mt-5 text-base leading-7 text-[#58627f] sm:text-xl sm:leading-8 ${standalone ? 'max-w-[920px]' : 'max-w-[760px] lg:max-w-[840px]'}`}>
             Previsão, compreensão e execução no mesmo fluxo para equipes que precisam cobrar com mais humanização, assertividade e escala.
           </p>
         </div>
 
-        <div className="mx-auto w-full max-w-[980px] min-w-0">
-          <div className="gradient-stroke relative rounded-[24px] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(245,248,255,0.92))] p-4 shadow-[0_24px_56px_rgba(16,25,56,0.11)] sm:rounded-[30px] sm:p-5" id="execucao">
-            <div className="mx-auto flex max-w-[760px] min-w-0 flex-col items-center text-center">
+        <div className={`mx-auto w-full min-w-0 ${standalone ? 'max-w-[1280px]' : 'max-w-[980px]'}`}>
+          <div className={`gradient-stroke relative bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(245,248,255,0.92))] shadow-[0_24px_56px_rgba(16,25,56,0.11)] ${standalone ? 'rounded-[30px] p-5 sm:rounded-[34px] sm:p-6' : 'rounded-[24px] p-4 sm:rounded-[30px] sm:p-5'}`} id="execucao">
+            <div className={`mx-auto flex min-w-0 flex-col items-center text-center ${standalone ? 'max-w-[1080px]' : 'max-w-[760px]'}`}>
               <span className="inline-flex rounded-full bg-[#ede9ff] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#4431a0]">
                 EXECUTAR FLUXO
               </span>
@@ -160,7 +264,7 @@ export function HeroSection({
                 Teste aqui o nosso chat para cobrança como se você estivéssemos em um app de mensagens, como WhatsApp ou Telegram, e simule a conversa da IA com quatro clientes com diferentes tipos de perfil.
               </p>
 
-              <div className="mt-6 w-full max-w-[720px] min-w-0 text-left">
+              <div className={`mt-6 w-full min-w-0 text-left ${standalone ? 'max-w-[920px]' : 'max-w-[720px]'}`}>
                 <p className="text-center font-inter text-sm font-medium uppercase tracking-[0.18em] text-[#4431a0]">
                   Iniciar fluxo como:
                 </p>
@@ -197,7 +301,7 @@ export function HeroSection({
                 </div>
               </div>
 
-              <div className="mt-3 w-full max-w-[720px]">
+              <div className={`mt-3 w-full ${standalone ? 'max-w-[920px]' : 'max-w-[720px]'}`}>
                 <QuickSimControls
                   activeClientId={quickSimClientId}
                   clientProfiles={clientProfiles}
@@ -209,12 +313,12 @@ export function HeroSection({
                 />
               </div>
 
-              <div className="mt-5 w-full max-w-[560px]">
+              <div className={`mt-5 w-full ${standalone ? 'max-w-[760px]' : 'max-w-[560px]'}`}>
                 <ExecutionStatus message={executionMessage} state={executionState} />
               </div>
 
               {isChatOpen ? (
-                <div className="mt-4 w-full max-w-[760px] text-left">
+                <div className={`mt-4 w-full text-left ${standalone ? 'max-w-[1080px]' : 'max-w-[760px]'}`}>
                   <ChatPopup
                     aiState={aiState}
                     clientName={selectedClient?.name}
@@ -229,6 +333,7 @@ export function HeroSection({
                     onSimulateSilence={onSimulateSilence}
                     isAutomationRunning={isQuickSimRunning}
                     statusMessage={chatBanner}
+                    expanded={standalone}
                   />
                 </div>
               ) : null}

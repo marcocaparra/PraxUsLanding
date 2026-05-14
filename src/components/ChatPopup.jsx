@@ -276,6 +276,8 @@ export function ChatPopup({
   aiState,
   clientName,
   clientContext,
+  expanded = false,
+  fullHeight = false,
   isOpen,
   isAutomationRunning = false,
   isTyping,
@@ -285,6 +287,8 @@ export function ChatPopup({
   onResetWithPromise,
   onSendMessage,
   onSimulateSilence,
+  showAiStatePanel = true,
+  showClientContext = true,
   statusMessage,
 }) {
   const [draft, setDraft] = useState('');
@@ -341,8 +345,8 @@ export function ChatPopup({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <section className="flex h-[520px] w-full flex-col overflow-hidden rounded-[28px] border border-white/60 bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(244,247,255,0.94))] shadow-[0_24px_56px_rgba(15,23,54,0.14)] backdrop-blur-xl">
+    <div className={`flex min-h-0 flex-col gap-3 ${fullHeight ? 'h-full' : ''}`}>
+      <section className={`flex min-h-0 w-full flex-col overflow-hidden rounded-[28px] border border-white/60 bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(244,247,255,0.94))] shadow-[0_24px_56px_rgba(15,23,54,0.14)] backdrop-blur-xl ${fullHeight ? 'h-full' : expanded ? 'h-[620px] lg:h-[700px]' : 'h-[520px]'}`}>
         <header className="flex items-center justify-between bg-[linear-gradient(135deg,#1b2d61,#4431a0)] px-5 py-4 text-white">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10">
@@ -401,7 +405,7 @@ export function ChatPopup({
 
         <div className="flex-1 overflow-y-auto px-4 py-4" ref={scrollRef}>
           <div className="flex flex-col gap-3">
-            {clientContext ? (
+            {showClientContext && clientContext ? (
               <div className="rounded-[16px] border border-[#e4e9f7] bg-[#f4f7ff] px-4 py-3">
                 <p className="font-inter text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4431a0]">Contexto da demo</p>
                 <p className="mt-1 font-inter text-xs leading-5 text-[#5d6885]">{clientContext}</p>
@@ -463,7 +467,7 @@ export function ChatPopup({
         </form>
       </section>
 
-      <AiStatePanel aiState={aiState} />
+      {showAiStatePanel ? <AiStatePanel aiState={aiState} /> : null}
     </div>
   );
 }
