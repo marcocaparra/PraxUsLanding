@@ -145,7 +145,7 @@ function HeroChatMock() {
         {/* Mensagem 2 - Usuário */}
         <div className="ml-auto max-w-[72%] rounded-[18px] rounded-tr-[6px] bg-[linear-gradient(135deg,#2a1a6e,#4431a0)] px-4 py-3 text-white">
           <p className="text-[11px] font-medium text-white/60">Gabriela</p>
-          <p className="mt-1 text-sm leading-6">oi... que dívida é essa? não tô lembrando</p>
+          <p className="mt-1 text-sm leading-6">oi, quero pagar sim, tinha me esquecido</p>
         </div>
         {/* Mensagem 3 - IA */}
         <div className="max-w-[88%] rounded-[18px] rounded-tl-[6px] bg-[#f5f7fb] px-4 py-3">
