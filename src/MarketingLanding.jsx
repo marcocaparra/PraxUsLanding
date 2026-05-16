@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 const DASHBOARD_URL = 'https://praxus-ai-dashboard.vercel.app';
-const CHAT_URL = 'https://praxus-ai-chat.vercel.app';
+const CHAT_URL = 'https://chat-praxusai.vercel.app';
 
 // ── Scroll animation hook ────────────────────────────────────────────────────
 
