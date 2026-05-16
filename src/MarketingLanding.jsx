@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 const DASHBOARD_URL = 'https://praxus-ai-dashboard.vercel.app';
+const CHAT_URL = 'https://praxus-ai-chat.vercel.app';
 
 // ── Scroll animation hook ────────────────────────────────────────────────────
 
@@ -76,9 +77,9 @@ function Navigation() {
   return (
     <header className="sticky top-0 z-50 border-b border-[#eaeff5] bg-white/96 backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-3 lg:px-8 lg:py-4">
-        <a className="flex items-center gap-2" href="/" id="top">
-          <img alt="PraxUs AI" className="h-8 w-8 rounded-xl object-contain lg:h-9 lg:w-9" src="/praxus-logo.png" />
-          <p className="font-display text-[1.1rem] font-semibold leading-none tracking-[-0.04em] text-[#101938] lg:text-[1.2rem]">
+        <a className="flex items-center gap-0" href="/" id="top">
+          <img alt="PraxUs AI" className="h-8 w-8 rounded-xl object-contain lg:h-9 lg:w-9 flex-shrink-0" src="/praxus-logo.png" />
+          <p className="font-display text-[1.1rem] font-semibold leading-none tracking-[-0.04em] text-[#101938] lg:text-[1.2rem]" style={{ marginLeft: '-4px' }}>
             PraxUs <span className="text-[#4431a0]">AI</span>
           </p>
         </a>
@@ -203,7 +204,7 @@ function Hero() {
               Analise sua carteira, descubra o perfil de cada inadimplente e execute a abordagem certa. Sem achismo, sem esforço manual.
             </p>
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-              <CtaButton href="/chat" className="w-full justify-center sm:w-auto">Ver demonstração ao vivo</CtaButton>
+              <CtaButton href={CHAT_URL} className="w-full justify-center sm:w-auto">Ver demonstração ao vivo</CtaButton>
               <a
                 className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#4431a0] transition hover:text-[#3a2a8c]"
                 href="#como-funciona"
@@ -589,7 +590,7 @@ function ThreeSurfaces() {
       label: 'Chatbot dedicado',
       title: 'Uma demonstração que prova',
       text: 'O chatbot em página própria, em tela cheia, pronto para evoluir como uma experiência completa de cobrança conversacional.',
-      link: { label: 'Abrir chatbot', href: '/chat' },
+      link: { label: 'Abrir chatbot', href: CHAT_URL, external: true },
     },
     {
       label: 'Dashboard executivo',
@@ -682,7 +683,9 @@ function CtaBanner() {
             {/* Botão primário: branco sólido, máximo contraste no fundo escuro */}
             <a
               className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#1a0f52] shadow-[0_4px_20px_rgba(255,255,255,0.12)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgba(255,255,255,0.2)]"
-              href="/chat"
+              href={CHAT_URL}
+              target="_blank"
+              rel="noreferrer"
             >
               Simular uma cobrança agora
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -779,7 +782,7 @@ function Faq() {
         </div>
         <p className="mt-8 text-center text-sm text-[#5b6b7f]">
           Ainda tem dúvidas?{' '}
-          <a className="font-semibold text-[#4431a0] hover:underline underline-offset-2" href="/chat">
+          <a className="font-semibold text-[#4431a0] hover:underline underline-offset-2" href={CHAT_URL} target="_blank" rel="noreferrer">
             Simule uma cobrança
           </a>{' '}
           e veja ao vivo.
@@ -797,7 +800,7 @@ function Footer() {
       title: 'Produto',
       links: [
         { label: 'Landing', href: '/' },
-        { label: 'Chatbot', href: '/chat' },
+        { label: 'Chatbot', href: CHAT_URL, external: true },
         { label: 'Dashboard', href: DASHBOARD_URL, external: true },
       ],
     },
@@ -806,7 +809,7 @@ function Footer() {
       links: [
         { label: 'Leitura preditiva', href: '#produto' },
         { label: 'Estratégia por perfil', href: '#produto' },
-        { label: 'Execução conversacional', href: '/chat' },
+        { label: 'Execução conversacional', href: CHAT_URL, external: true },
       ],
     },
     {
