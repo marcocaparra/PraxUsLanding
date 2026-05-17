@@ -252,7 +252,13 @@ function MessageBubble({ message }) {
   return (
     <div className={`flex ${isAssistant ? 'justify-start' : 'justify-end'}`}>
       <div className={`max-w-[84%] px-4 py-3 shadow-[0_10px_24px_rgba(16,25,56,0.08)] ${bubbleClass}`}>
-        <p className={`text-[11px] font-bold ${isAssistant ? (isRateLimited ? 'text-[#a07800]' : 'text-[#4431a0]') : 'text-white/70'}`} style={isAssistant ? { fontFamily: "'Sora', sans-serif" } : undefined}>
+        <p style={{
+          fontFamily: isAssistant ? "'Sora', sans-serif" : "'Manrope', sans-serif",
+          fontWeight: 700,
+          fontSize: '11px',
+          color: isAssistant ? (isRateLimited ? '#a07800' : '#4431a0') : 'rgba(255,255,255,0.7)',
+          lineHeight: 1.3,
+        }}>
           {isAssistant ? (isRateLimited ? 'Limite de mensagens' : 'PraxUs AI') : 'Você'}
         </p>
         <p className="mt-1 text-sm leading-6" style={{ fontFamily: "'Manrope', sans-serif" }}>{message.content}</p>

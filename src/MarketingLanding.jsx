@@ -872,7 +872,7 @@ export function MarketingLanding() {
   useScrollAnimations();
 
   return (
-    <div className="min-h-screen bg-white text-[#101938]">
+    <div className="bg-white text-[#101938]">
       <Navigation />
       <Hero />
       <Problem />
