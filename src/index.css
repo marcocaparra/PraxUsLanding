@@ -21,6 +21,16 @@
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
+  overscroll-behavior-x: none;
+  background: #eef2fc; /* evita flash branco no overscroll */
+}
+
+/* Mobile: bloqueia faixa branca embaixo, mas libera pull-to-refresh (scroll pra cima) */
+@media (max-width: 767px) {
+  html, body {
+    overscroll-behavior-y: contain;
+    overscroll-behavior-x: none;
+  }
 }
 
 html.chat-standalone-route {
