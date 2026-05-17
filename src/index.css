@@ -20,12 +20,12 @@
 
 html {
   scroll-behavior: smooth;
-  min-height: 100%;
+  overflow-x: hidden;
+  overscroll-behavior: none;
   background: #eef2fc;
-  overscroll-behavior-y: none;
 }
 
-/* Mobile: libera scroll pra cima (pull-to-refresh) mantendo scroll pra baixo perfeito */
+/* Mobile: bloqueia faixa branca embaixo, mas libera pull-to-refresh (scroll pra cima) */
 @media (max-width: 767px) {
   html, body {
     overscroll-behavior-y: contain;
@@ -43,6 +43,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   overflow-x: hidden;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
