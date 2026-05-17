@@ -103,7 +103,7 @@ function Navigation() {
 
         {/* Mobile: texto curto; Desktop: completo */}
         <a
-          className="btn-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold text-white sm:gap-2 sm:px-6 sm:py-3.5 sm:text-sm"
+          className="btn-gradient inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold text-white sm:gap-2 sm:px-6 sm:py-3.5 sm:text-sm"
           href={DASHBOARD_URL}
           rel="noreferrer"
           target="_blank"
@@ -190,14 +190,14 @@ function HeroChatMock() {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden bg-white px-6 pb-20 pt-16 lg:px-8">
+    <section className="relative overflow-hidden bg-white px-6 pb-12 pt-10 md:pb-20 md:pt-16 lg:px-8">
       <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(68,49,160,0.04)_1px,transparent_1px)] [background-size:28px_28px]" />
       <div className="pointer-events-none absolute -right-40 -top-40 h-[580px] w-[580px] rounded-full bg-[radial-gradient(circle,rgba(68,49,160,0.1),transparent_65%)]" />
 
       <div className="relative mx-auto max-w-[1200px]">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="text-center lg:text-left">
-            <h1 className="animated-hero-line font-display text-[2rem] font-semibold leading-[1.15] tracking-[-0.04em] sm:text-[3.4rem] lg:text-[4.2rem]" style={{ textWrap: 'pretty' }}>
+            <h1 className="animated-hero-line font-display text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.04em] sm:text-[3.4rem] lg:text-[4.2rem]" style={{ textWrap: 'pretty', fontSize: 'clamp(1.65rem, 7vw, 4.2rem)' }}>
               Cada devedor tem um jeito de pagar. Nós descobrimos qual é.
             </h1>
             <p className="mx-auto mt-5 max-w-[480px] text-base leading-7 text-[#5b6b7f] sm:text-lg sm:leading-8 lg:mx-0">
@@ -245,7 +245,7 @@ function Problem() {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-[#0a0f24] px-6 py-20 lg:px-8">
+    <section className="relative overflow-hidden bg-[#0a0f24] px-6 py-12 md:py-20 lg:px-8">
       {/* Blobs — onda horária/anti-horária, timings diferentes do CTA Banner */}
       <div
         className="pointer-events-none absolute -left-24 top-[-60px] h-[420px] w-[420px] rounded-full bg-[#4431a0]/30 blur-3xl"
@@ -263,7 +263,7 @@ function Problem() {
       <div className="relative mx-auto max-w-[1100px]">
         <div className="scroll-anim text-center">
           <Badge variant="dark">O problema</Badge>
-          <h2 className="mx-auto mt-6 max-w-[720px] font-display text-[2.4rem] font-semibold leading-[1.08] tracking-[-0.05em] text-white sm:text-[3.2rem]">
+          <h2 className="mx-auto mt-6 max-w-[720px] font-display text-[1.9rem] font-semibold leading-[1.08] tracking-[-0.05em] text-white sm:text-[3.2rem]">
             Tratar todo devedor igual é receita pra não receber nada.
           </h2>
           <p className="mx-auto mt-5 max-w-[560px] text-lg leading-8 text-white/65">
@@ -315,11 +315,11 @@ function Product() {
   ];
 
   return (
-    <section className="bg-[#f7f9fb] px-6 py-20 lg:px-8" id="produto">
+    <section className="bg-[#f7f9fb] px-6 py-12 md:py-20 lg:px-8" id="produto">
       <div className="mx-auto max-w-[1100px]">
         <div className="scroll-anim text-center">
           <Badge>Produto</Badge>
-          <h2 className="mt-6 font-display text-[2.4rem] font-semibold leading-tight tracking-[-0.05em] text-[#101938] sm:text-[3rem]">
+          <h2 className="mt-6 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.05em] text-[#101938] sm:text-[3rem]">
             Do diagnóstico da carteira à conversa com o devedor.
           </h2>
           <p className="mx-auto mt-4 max-w-[400px] text-lg leading-8 text-[#5b6b7f]">
@@ -374,11 +374,11 @@ function HowItWorks() {
   ];
 
   return (
-    <section className="bg-white px-6 py-20 lg:px-8" id="como-funciona">
+    <section className="bg-white px-6 py-12 md:py-20 lg:px-8" id="como-funciona">
       <div className="mx-auto max-w-[1100px]">
         <div className="scroll-anim text-center">
           <Badge>Como funciona</Badge>
-          <h2 className="mt-6 font-display text-[2.4rem] font-semibold leading-tight tracking-[-0.05em] text-[#101938] sm:text-[3rem]">
+          <h2 className="mt-6 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.05em] text-[#101938] sm:text-[3rem]">
             Três passos e sua cobrança começa a trabalhar com lógica.
           </h2>
           <p className="mx-auto mt-4 max-w-[460px] text-lg leading-8 text-[#5b6b7f]">
@@ -556,11 +556,11 @@ function IntegrationFlow() {
 
 function Integrations() {
   return (
-    <section className="bg-[#f7f9fb] px-6 py-20 lg:px-8" id="integracoes">
+    <section className="bg-[#f7f9fb] px-6 py-12 md:py-20 lg:px-8" id="integracoes">
       <div className="mx-auto max-w-[1100px]">
         <div className="scroll-anim text-center">
           <Badge>Integrações</Badge>
-          <h2 className="mt-6 font-display text-[2.4rem] font-semibold leading-tight tracking-[-0.05em] text-[#101938] sm:text-[3rem]">
+          <h2 className="mt-6 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.05em] text-[#101938] sm:text-[3rem]">
             A IA só faz sentido quando conecta tudo.
           </h2>
           <p className="mx-auto mt-4 max-w-[480px] text-lg leading-8 text-[#5b6b7f]">
@@ -601,11 +601,11 @@ function ThreeSurfaces() {
   ];
 
   return (
-    <section className="bg-white px-6 py-20 lg:px-8">
+    <section className="bg-white px-6 py-12 md:py-20 lg:px-8">
       <div className="mx-auto max-w-[1100px]">
         <div className="scroll-anim text-center">
           <Badge>Suite PraxUs</Badge>
-          <h2 className="mt-6 font-display text-[2.4rem] font-semibold leading-tight tracking-[-0.05em] text-[#101938] sm:text-[3rem]">
+          <h2 className="mt-6 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.05em] text-[#101938] sm:text-[3rem]">
             Três superfícies, cada uma com um trabalho claro.
           </h2>
         </div>
@@ -654,7 +654,7 @@ function ThreeSurfaces() {
 
 function CtaBanner() {
   return (
-    <section className="relative overflow-hidden bg-[#0a0f24] px-6 py-20 text-center lg:px-8">
+    <section className="relative overflow-hidden bg-[#0a0f24] px-6 py-12 md:py-20 text-center lg:px-8">
       {/* Blobs — diagonal + onda reversa, timing diferente do Problema */}
       <div
         className="pointer-events-none absolute -right-16 top-[-40px] h-[420px] w-[420px] rounded-full bg-[#4431a0]/30 blur-3xl"
@@ -673,7 +673,7 @@ function CtaBanner() {
       <div className="relative mx-auto max-w-[760px]">
         <div className="scroll-anim">
           <Badge variant="dark">Próximo passo</Badge>
-          <h2 className="mt-6 font-display text-[2.5rem] font-semibold leading-tight tracking-[-0.05em] text-white sm:text-[3.4rem]">
+          <h2 className="mt-6 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.05em] text-white sm:text-[3.4rem]">
             Sua carteira está parada. Isso tem solução.
           </h2>
           <p className="mx-auto mt-5 max-w-[460px] text-lg leading-8 text-white/65">
@@ -760,11 +760,11 @@ function Faq() {
   ];
 
   return (
-    <section className="bg-[#f7f9fb] px-6 py-20 lg:px-8" id="faq">
+    <section className="bg-[#f7f9fb] px-6 py-12 md:py-20 lg:px-8" id="faq">
       <div className="mx-auto max-w-[860px]">
         <div className="scroll-anim text-center">
           <Badge>FAQ</Badge>
-          <h2 className="mt-6 font-display text-[2.4rem] font-semibold leading-tight tracking-[-0.05em] text-[#101938] sm:text-[3rem]">
+          <h2 className="mt-6 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.05em] text-[#101938] sm:text-[3rem]">
             Perguntas frequentes
           </h2>
         </div>
@@ -845,7 +845,7 @@ function Footer() {
                 {links.map(({ label, href, external }) => (
                   <a
                     key={label}
-                    className="block text-sm text-[#4f6174] transition hover:text-[#4431a0]"
+                    className="block py-1 text-sm text-[#4f6174] transition hover:text-[#4431a0]"
                     href={href}
                     rel={external ? 'noreferrer' : undefined}
                     target={external ? '_blank' : undefined}

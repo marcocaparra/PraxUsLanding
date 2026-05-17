@@ -182,7 +182,7 @@ function DemoControls({ canMarkPaid, onSimulateSilence, onMarkAsPaid, disabled }
     <div className="flex flex-wrap items-center gap-2 border-t border-[#e4e9f7] bg-white/70 px-4 py-2">
       <p className="font-inter text-[10px] font-semibold uppercase tracking-[0.14em] text-[#93a0c0]">Demo</p>
       <button
-        className="flex items-center gap-1.5 rounded-full border border-[#e4e9f7] bg-white px-2.5 py-1 font-inter text-xs font-medium text-[#5d6885] transition-all duration-150 hover:border-[#c0caeb] hover:text-[#1b2750]"
+        className="flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#e4e9f7] bg-white px-3 py-1 font-inter text-xs font-medium text-[#5d6885] transition-all duration-150 hover:border-[#c0caeb] hover:text-[#1b2750]"
         disabled={disabled}
         onClick={() => onSimulateSilence(24)}
         title="Passa 24h na conversa — a IA retoma lembrando a cobrança"
@@ -192,7 +192,7 @@ function DemoControls({ canMarkPaid, onSimulateSilence, onMarkAsPaid, disabled }
         Passar 24h
       </button>
       <button
-        className="flex items-center gap-1.5 rounded-full border border-[#e4e9f7] bg-white px-2.5 py-1 font-inter text-xs font-medium text-[#5d6885] transition-all duration-150 hover:border-[#c0caeb] hover:text-[#1b2750]"
+        className="flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#e4e9f7] bg-white px-3 py-1 font-inter text-xs font-medium text-[#5d6885] transition-all duration-150 hover:border-[#c0caeb] hover:text-[#1b2750]"
         disabled={disabled}
         onClick={() => onSimulateSilence(50)}
         title="Passa 50h na conversa — a IA retoma com mais contexto"
@@ -202,7 +202,7 @@ function DemoControls({ canMarkPaid, onSimulateSilence, onMarkAsPaid, disabled }
         Passar 50h
       </button>
       <button
-        className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-inter text-xs font-medium transition ${
+        className={`flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 font-inter text-xs font-medium transition ${
           canMarkPaid
             ? 'border-[#d9e8e4] bg-[#f7fcfa] text-[#27664f] hover:bg-[#e7f4ef]'
             : 'border-[#e4e9f7] bg-white text-[#b0bad4] cursor-not-allowed'
@@ -352,7 +352,7 @@ export function ChatPopup({
 
   return (
     <div className={`flex min-h-0 flex-col gap-3 ${fullHeight ? 'h-full' : ''}`}>
-      <section className={`flex min-h-0 w-full flex-col overflow-hidden rounded-[28px] border border-white/60 bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(244,247,255,0.94))] shadow-[0_24px_56px_rgba(15,23,54,0.14)] backdrop-blur-xl ${fullHeight ? 'h-full' : expanded ? 'h-[620px] lg:h-[700px]' : 'h-[520px]'}`}>
+      <section className={`flex min-h-0 w-full flex-col overflow-hidden rounded-[28px] border border-white/60 bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(244,247,255,0.94))] shadow-[0_24px_56px_rgba(15,23,54,0.14)] backdrop-blur-xl ${fullHeight ? 'h-full' : expanded ? 'h-[620px] lg:h-[700px]' : 'h-[min(520px,80svh)]'}`}>
         <header className="flex items-center justify-between bg-[linear-gradient(135deg,#1b2d61,#4431a0)] px-5 py-4 text-white">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10">
