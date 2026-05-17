@@ -138,7 +138,7 @@ function HeroChatMock() {
       <div className="space-y-3 px-5 py-5">
         {/* Mensagem 1 - IA */}
         <div className="max-w-[88%] rounded-[18px] rounded-tl-[6px] bg-[#f5f7fb] px-4 py-3">
-          <p className="text-[11px] font-medium text-[#8394a8]">PraxUs AI</p>
+          <p className="text-[11px] font-bold text-[#4431a0]" style={{ fontFamily: "'Sora', sans-serif" }}>PraxUs AI</p>
           <p className="mt-1 text-sm leading-6 text-[#101938]">
             Olá, Gabriela. Vou ser direto: consta um valor em aberto de R$ 4.850,00. Quer que eu apresente as opções disponíveis hoje?
           </p>
@@ -150,7 +150,7 @@ function HeroChatMock() {
         </div>
         {/* Mensagem 3 - IA */}
         <div className="max-w-[88%] rounded-[18px] rounded-tl-[6px] bg-[#f5f7fb] px-4 py-3">
-          <p className="text-[11px] font-medium text-[#8394a8]">PraxUs AI</p>
+          <p className="text-[11px] font-bold text-[#4431a0]" style={{ fontFamily: "'Sora', sans-serif" }}>PraxUs AI</p>
           <p className="mt-1 text-sm leading-6 text-[#101938]">
             Entendido! Consigo oferecer PIX à vista por R$ 4.365,00 ou parcelamento em 3x de R$ 1.697,83. Qual opção faz mais sentido pra você?
           </p>
