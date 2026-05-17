@@ -25,6 +25,14 @@ html {
   overscroll-behavior-y: none;
 }
 
+/* Mobile: libera scroll pra cima (pull-to-refresh) mantendo scroll pra baixo perfeito */
+@media (max-width: 767px) {
+  html, body {
+    overscroll-behavior-y: contain;
+    overscroll-behavior-x: none;
+  }
+}
+
 html.chat-standalone-route {
   height: 100%;
   overflow: hidden;
@@ -35,7 +43,6 @@ body {
   min-width: 320px;
   min-height: 100vh;
   overflow-x: hidden;
-  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
