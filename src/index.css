@@ -21,11 +21,11 @@
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
-  overscroll-behavior-x: none;
-  background: #eef2fc; /* evita flash branco no overscroll */
+  overscroll-behavior: none;
+  background: #eef2fc;
 }
 
-/* Mobile: bloqueia faixa branca embaixo, mas libera pull-to-refresh (scroll pra cima) */
+/* Mobile: libera pull-to-refresh (puxar pra cima), mantém sem bounce lateral */
 @media (max-width: 767px) {
   html, body {
     overscroll-behavior-y: contain;
