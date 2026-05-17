@@ -23,19 +23,24 @@ html {
   overflow-x: hidden;
   background: #eef2fc;
   -webkit-touch-callout: none;
+  background-attachment: fixed;
 }
 
 /* Mobile: sem espaço vazio abaixo + sem bounce lateral */
 @media (max-width: 767px) {
   html, body {
-    min-height: 100dvh;
-    overscroll-behavior-y: contain;
+    height: 100dvh;
+    max-height: 100dvh;
+    overscroll-behavior-y: none;
     overscroll-behavior-x: none;
     -webkit-user-select: none;
     user-select: none;
   }
   #root {
-    min-height: 100dvh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
