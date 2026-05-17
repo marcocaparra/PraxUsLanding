@@ -25,9 +25,10 @@ html {
   background: #eef2fc;
 }
 
-/* Mobile: libera pull-to-refresh (puxar pra cima), mantém sem bounce lateral */
+/* Mobile: sem espaço vazio abaixo do footer + sem bounce lateral */
 @media (max-width: 767px) {
-  html, body {
+  html, body, #root {
+    min-height: fit-content;
     overscroll-behavior-y: contain;
     overscroll-behavior-x: none;
   }
