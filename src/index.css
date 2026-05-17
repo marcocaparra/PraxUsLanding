@@ -21,16 +21,21 @@
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
-  overscroll-behavior: none;
   background: #eef2fc;
+  -webkit-touch-callout: none;
 }
 
-/* Mobile: sem espaço vazio abaixo do footer + sem bounce lateral */
+/* Mobile: sem espaço vazio abaixo + sem bounce lateral */
 @media (max-width: 767px) {
-  html, body, #root {
-    min-height: fit-content;
+  html, body {
+    min-height: 100dvh;
     overscroll-behavior-y: contain;
     overscroll-behavior-x: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #root {
+    min-height: 100dvh;
   }
 }
 
