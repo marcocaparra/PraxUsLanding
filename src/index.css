@@ -21,27 +21,15 @@
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
-  overflow-y: hidden;
+  overscroll-behavior: none;
   background: #eef2fc;
-  -webkit-touch-callout: none;
-  background-attachment: fixed;
 }
 
-/* Mobile: permite scroll normal, bloqueia over-scroll completamente */
+/* Mobile: bloqueia faixa branca embaixo, mas libera pull-to-refresh (scroll pra cima) */
 @media (max-width: 767px) {
   html, body {
-    height: 100dvh;
-    max-height: 100dvh;
-    overflow: hidden;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  #root {
-    height: 100dvh;
-    max-height: 100dvh;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    overscroll-behavior-x: none;
   }
 }
 
