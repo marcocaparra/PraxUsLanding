@@ -182,7 +182,7 @@ function DemoControls({ canMarkPaid, onSimulateSilence, onMarkAsPaid, disabled }
     <div className="flex flex-wrap items-center gap-2 border-t border-[#e4e9f7] bg-white/70 px-4 py-2">
       <p className="font-inter text-[10px] font-semibold uppercase tracking-[0.14em] text-[#93a0c0]">Demo</p>
       <button
-        className="flex items-center gap-1.5 rounded-full border border-[#e4e9f7] bg-white px-2.5 py-1 font-inter text-xs font-medium text-[#5d6885] transition hover:border-[#c0caeb] hover:text-[#1b2750]"
+        className="flex items-center gap-1.5 rounded-full border border-[#e4e9f7] bg-white px-2.5 py-1 font-inter text-xs font-medium text-[#5d6885] transition-all duration-150 hover:border-[#c0caeb] hover:text-[#1b2750]"
         disabled={disabled}
         onClick={() => onSimulateSilence(24)}
         title="Passa 24h na conversa — a IA retoma lembrando a cobrança"
@@ -192,7 +192,7 @@ function DemoControls({ canMarkPaid, onSimulateSilence, onMarkAsPaid, disabled }
         Passar 24h
       </button>
       <button
-        className="flex items-center gap-1.5 rounded-full border border-[#e4e9f7] bg-white px-2.5 py-1 font-inter text-xs font-medium text-[#5d6885] transition hover:border-[#c0caeb] hover:text-[#1b2750]"
+        className="flex items-center gap-1.5 rounded-full border border-[#e4e9f7] bg-white px-2.5 py-1 font-inter text-xs font-medium text-[#5d6885] transition-all duration-150 hover:border-[#c0caeb] hover:text-[#1b2750]"
         disabled={disabled}
         onClick={() => onSimulateSilence(50)}
         title="Passa 50h na conversa — a IA retoma com mais contexto"
@@ -240,22 +240,22 @@ function MessageBubble({ message }) {
 
   let bubbleClass = '';
   if (isAssistant && isRateLimited) {
-    bubbleClass = 'rounded-bl-[8px] bg-[linear-gradient(180deg,#fff8e1,#fff3cd)] text-[#7c5c00] border border-[#ffe082]';
+    bubbleClass = 'rounded-[18px] rounded-tl-[4px] bg-[linear-gradient(180deg,#fff8e1,#fff3cd)] text-[#7c5c00] border border-[#ffe082]';
   } else if (isAssistant && isError) {
-    bubbleClass = 'rounded-bl-[8px] bg-[linear-gradient(180deg,#fff8fa,#fdecef)] text-[#ad3350] border border-[#f9c0cc]';
+    bubbleClass = 'rounded-[18px] rounded-tl-[4px] bg-[linear-gradient(180deg,#fff8fa,#fdecef)] text-[#ad3350] border border-[#f9c0cc]';
   } else if (isAssistant) {
-    bubbleClass = 'rounded-bl-[8px] bg-[linear-gradient(180deg,#ffffff,#f4f7ff)] text-[#1b2750]';
+    bubbleClass = 'rounded-[18px] rounded-tl-[4px] bg-white text-[#1b2750]';
   } else {
-    bubbleClass = 'rounded-br-[8px] bg-[linear-gradient(145deg,#1b2d61,#4431a0)] text-white';
+    bubbleClass = 'rounded-[18px] rounded-tr-[4px] bg-[linear-gradient(135deg,#4c35b5,#4431a0)] text-white';
   }
 
   return (
     <div className={`flex ${isAssistant ? 'justify-start' : 'justify-end'}`}>
-      <div className={`max-w-[84%] rounded-[22px] px-4 py-3 shadow-[0_10px_24px_rgba(16,25,56,0.08)] ${bubbleClass}`}>
-        <p className={`font-inter text-[11px] ${isAssistant ? (isRateLimited ? 'text-[#a07800]' : 'text-[#6d7897]') : 'text-white/70'}`}>
+      <div className={`max-w-[84%] px-4 py-3 shadow-[0_10px_24px_rgba(16,25,56,0.08)] ${bubbleClass}`}>
+        <p className={`text-[11px] font-bold ${isAssistant ? (isRateLimited ? 'text-[#a07800]' : 'text-[#4431a0]') : 'text-white/70'}`} style={isAssistant ? { fontFamily: "'Sora', sans-serif" } : undefined}>
           {isAssistant ? (isRateLimited ? 'Limite de mensagens' : 'PraxUs AI') : 'Você'}
         </p>
-        <p className="mt-1 text-sm leading-6">{message.content}</p>
+        <p className="mt-1 text-sm leading-6" style={{ fontFamily: "'Manrope', sans-serif" }}>{message.content}</p>
         {message.safeFallback ? (
           <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#fdecef] px-2 py-0.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#ad3350]" />
@@ -360,7 +360,7 @@ export function ChatPopup({
           {onReset ? (
             <div className="relative" ref={resetMenuRef}>
               <button
-                className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 font-inter text-xs font-medium text-white/80 transition hover:bg-white/20"
+                className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 font-inter text-xs font-medium text-white/80 transition duration-150 hover:bg-white/20"
                 onClick={() => setShowResetMenu((v) => !v)}
                 title="Opções de reinício"
                 type="button"
@@ -372,9 +372,12 @@ export function ChatPopup({
                 Reiniciar
               </button>
               {showResetMenu && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-[14px] border border-[#e4e9f7] bg-white shadow-[0_8px_24px_rgba(16,25,56,0.14)]">
+                <div
+                  className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-[14px] border border-[#e4e9f7] bg-white shadow-[0_8px_24px_rgba(16,25,56,0.14)]"
+                  style={{ animation: 'wap-scale-in 0.22s cubic-bezier(0.22,1,0.36,1) both' }}
+                >
                   <button
-                    className="w-full px-4 py-3 text-left font-inter text-xs font-semibold text-[#1b2750] hover:bg-[#f4f7ff]"
+                    className="w-full px-4 py-3 text-left font-inter text-xs font-semibold text-[#1b2750] transition-colors duration-150 hover:bg-[#f4f7ff]"
                     onClick={() => { setShowResetMenu(false); onReset(); }}
                     type="button"
                   >
@@ -382,7 +385,7 @@ export function ChatPopup({
                   </button>
                   {onResetWithPromise && (
                     <button
-                      className="w-full border-t border-[#e4e9f7] px-4 py-3 text-left font-inter text-xs font-semibold text-[#1b2750] hover:bg-[#f4f7ff]"
+                      className="w-full border-t border-[#e4e9f7] px-4 py-3 text-left font-inter text-xs font-semibold text-[#1b2750] transition-colors duration-150 hover:bg-[#f4f7ff]"
                       onClick={() => { setShowResetMenu(false); onResetWithPromise(); }}
                       type="button"
                     >
@@ -416,21 +419,21 @@ export function ChatPopup({
             ))}
             {isTyping && !timedOut ? (
               <div className="flex justify-start">
-                <div className="rounded-[22px] rounded-bl-[8px] bg-white px-4 py-3 text-[#67738f] shadow-[0_10px_24px_rgba(16,25,56,0.08)]">
-                  <p className="font-inter text-[11px] text-[#6d7897]">PraxUs AI</p>
+                <div className="rounded-[18px] rounded-tl-[4px] bg-white px-4 py-3 text-[#67738f] shadow-[0_10px_24px_rgba(16,25,56,0.08)]">
+                  <p className="text-[11px] font-bold text-[#4431a0]" style={{ fontFamily: "'Sora', sans-serif" }}>PraxUs AI</p>
                   <div className="mt-1 flex items-center gap-1.5">
-                    <span className="h-2 w-2 animate-bounce rounded-full bg-[#4431a0] [animation-delay:-0.2s]" />
-                    <span className="h-2 w-2 animate-bounce rounded-full bg-[#4431a0] [animation-delay:-0.1s]" />
-                    <span className="h-2 w-2 animate-bounce rounded-full bg-[#4431a0]" />
+                    <span className="typing-dot h-2 w-2 rounded-full bg-[#4431a0]" />
+                    <span className="typing-dot h-2 w-2 rounded-full bg-[#4431a0]" />
+                    <span className="typing-dot h-2 w-2 rounded-full bg-[#4431a0]" />
                   </div>
                 </div>
               </div>
             ) : null}
             {isTyping && timedOut ? (
               <div className="flex justify-start">
-                <div className="rounded-[22px] rounded-bl-[8px] border border-[#f9c0cc] bg-[linear-gradient(180deg,#fff8fa,#fdecef)] px-4 py-3 shadow-[0_10px_24px_rgba(16,25,56,0.08)]">
-                  <p className="font-inter text-[11px] text-[#ad3350]">PraxUs AI</p>
-                  <p className="mt-1 font-inter text-sm text-[#ad3350]">Houve um problema de conexão. Tente enviar novamente.</p>
+                <div className="rounded-[18px] rounded-tl-[4px] border border-[#f9c0cc] bg-[linear-gradient(180deg,#fff8fa,#fdecef)] px-4 py-3 shadow-[0_10px_24px_rgba(16,25,56,0.08)]">
+                  <p className="text-[11px] font-bold text-[#ad3350]" style={{ fontFamily: "'Sora', sans-serif" }}>PraxUs AI</p>
+                  <p className="mt-1 text-sm text-[#ad3350]" style={{ fontFamily: "'Manrope', sans-serif" }}>Houve um problema de conexão. Tente enviar novamente.</p>
                 </div>
               </div>
             ) : null}

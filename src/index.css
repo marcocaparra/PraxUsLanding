@@ -427,3 +427,108 @@ body.chat-standalone-route #root {
 }
 .typing-dot:nth-child(2) { animation-delay: 0.2s; }
 .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* ── WhatsApp UI animations ─────────────────────────────────────────────── */
+
+/* Fade in geral (layout inteiro na entrada) */
+@keyframes wap-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Slide up suave (cards, painéis) */
+@keyframes wap-slide-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Scale in para popups (aparecem do centro pra fora) */
+@keyframes wap-scale-in {
+  from { opacity: 0; transform: scale(0.95) translateY(4px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+
+/* Scale in para popups de confirmação (centro da tela) */
+@keyframes wap-modal-in {
+  from { opacity: 0; transform: scale(0.95) translateY(4px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+
+/* Overlay escuro ao fundo (fade) */
+@keyframes wap-overlay-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Slide in dos itens da lista (stagger) */
+@keyframes wap-item-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Slide in do painel direito */
+@keyframes wap-panel-in {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Scale out — saída suave do popup admin */
+@keyframes wap-scale-out {
+  from { opacity: 1; transform: scale(1)    translateY(0); }
+  to   { opacity: 0; transform: scale(0.95) translateY(4px); }
+}
+
+/* Modal out — saída suave dos popups centrais */
+@keyframes wap-modal-out {
+  from { opacity: 1; transform: scale(1)    translateY(0); }
+  to   { opacity: 0; transform: scale(0.95) translateY(4px); }
+}
+
+/* Overlay out — fade do backdrop */
+@keyframes wap-overlay-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+.wap-fade-in   { animation: wap-fade-in    0.35s ease-out both; }
+.wap-slide-up  { animation: wap-slide-up   0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.wap-scale-in  { animation: wap-scale-in   0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.wap-modal-in  { animation: wap-modal-in   0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.wap-panel-in  { animation: wap-panel-in   0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.wap-item-in   { animation: wap-item-in    0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.wap-overlay   { animation: wap-overlay-in 0.18s ease both; }
+
+/* Stagger helpers para listas — 70ms por item */
+.wap-d1  { animation-delay: 0.07s; }
+.wap-d2  { animation-delay: 0.14s; }
+.wap-d3  { animation-delay: 0.21s; }
+.wap-d4  { animation-delay: 0.28s; }
+.wap-d5  { animation-delay: 0.35s; }
+.wap-d6  { animation-delay: 0.42s; }
+
+/* Pulse suave para avatar admin */
+@keyframes wap-admin-pulse {
+  0%, 100% { box-shadow: 0 10px 24px rgba(68,49,160,0.22); }
+  50%       { box-shadow: 0 10px 28px rgba(68,49,160,0.38), 0 0 0 4px rgba(68,49,160,0.10); }
+}
+.wap-admin-pulse { animation: wap-admin-pulse 3s ease-in-out infinite; }
+
+/* Entrada suave de mensagens e elementos do chat */
+@keyframes msg-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Entrada do botão Confirmar pagamento */
+@keyframes payment-btn-in {
+  from { opacity: 0; transform: scale(0.85); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.payment-btn-appear { animation: payment-btn-in 0.3s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Chips de estado da IA — fade + slide pequeno */
+@keyframes chip-appear {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ai-chip-appear { animation: chip-appear 0.22s cubic-bezier(0.22,1,0.36,1) both; }
