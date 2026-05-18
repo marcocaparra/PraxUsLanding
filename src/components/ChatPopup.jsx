@@ -85,6 +85,12 @@ const INTENCAO_BONUS = { alta: 14, media: 0, baixa: -10 };
 function calcProbability(aiState) {
   if (!aiState || !aiState.etapa_atual) return null;
   if (aiState.etapa_atual === 'finalizado') return 100;
+  if (['opt_out', 'encerramento_definitivo', 'risco_fraude'].includes(aiState.etapa_atual)) return 5;
+  if (['de_escalada', 'contesta_divida', 'consulta_terceiro'].includes(aiState.etapa_atual)) return 12;
+  if (['baixa_friccao_1', 'baixa_friccao_2', 'anti_abuso_evasao'].includes(aiState.etapa_atual)) return aiState.intencao_atual === 'alta' ? 24 : 14;
+  if (aiState.etapa_atual === 'modo_sensivel') return 8;
+  if (aiState.etapa_atual === 'acordo_parcial') return 72;
+  if (aiState.etapa_atual === 'acordo_parcelado') return 86;
   const base = ETAPA_BASE_PCT[aiState.etapa_atual] ?? 20;
   const bonus = INTENCAO_BONUS[aiState.intencao_atual] ?? 0;
   return Math.min(99, Math.max(5, base + bonus));
@@ -175,7 +181,15 @@ const ClockIcon = () => (
   </svg>
 );
 
-const PAGO_ETAPAS = ['detalhe_pagamento', 'proposta_parcial', 'follow_up_promessa'];
+function detectPaymentData(message) {
+  if (!message || message.role !== 'assistant' || !message.content) return false;
+  const text = message.content;
+  const lower = text.toLowerCase();
+  const hasBoletoCode = /\d{5}\.\d{5,6}/.test(text);
+  const hasPixKey = /chave pix:\s*[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/i.test(text);
+  const hasExplicitCode = lower.includes('código da 1ª parcela') || lower.includes('codigo da 1ª parcela') || lower.includes('cole o código') || lower.includes('cole o codigo');
+  return hasBoletoCode || hasPixKey || hasExplicitCode;
+}
 
 function DemoControls({ canMarkPaid, onSimulateSilence, onMarkAsPaid, disabled }) {
   return (
@@ -209,7 +223,7 @@ function DemoControls({ canMarkPaid, onSimulateSilence, onMarkAsPaid, disabled }
         }`}
         disabled={disabled || !canMarkPaid}
         onClick={onMarkAsPaid}
-        title={canMarkPaid ? 'Envia /pago — encerra o atendimento' : 'Disponível após a IA enviar os dados de pagamento'}
+        title={canMarkPaid ? 'Envia /pago — registra o pagamento dos dados enviados' : 'Disponível apenas após a IA enviar chave PIX ou código de pagamento'}
         type="button"
       >
         <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24">
@@ -304,6 +318,8 @@ export function ChatPopup({
   const inputRef = useRef(null);
   const resetMenuRef = useRef(null);
   const timeoutRef = useRef(null);
+  const lastAssistantMessage = [...messages].reverse().find((message) => message.role === 'assistant');
+  const canMarkPaid = detectPaymentData(lastAssistantMessage);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -447,7 +463,7 @@ export function ChatPopup({
         </div>
 
         <DemoControls
-          canMarkPaid={PAGO_ETAPAS.includes(aiState?.etapa_atual)}
+          canMarkPaid={canMarkPaid}
           disabled={isTyping || isAutomationRunning}
           onMarkAsPaid={onMarkAsPaid}
           onSimulateSilence={onSimulateSilence}
