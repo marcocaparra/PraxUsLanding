@@ -97,8 +97,8 @@ function getQuickSimScript(clientId) {
 }
 
 function getHumanDelay(step) {
-  const jitter = Math.floor(Math.random() * 260);
-  return (step.pauseAfter ?? 1000) + jitter;
+  const jitter = Math.floor(Math.random() * 360);
+  return (step.pauseAfter ?? 1100) + 320 + jitter;
 }
 
 function wait(ms, signal) {
@@ -232,6 +232,11 @@ function extractStateData(data) {
     resumo_conversa: data.resumo_conversa || null,
     rate_limited: data.rate_limited || false,
     usou_fallback: data.usou_fallback || false,
+    ai_provider: data.ai_provider || null,
+    ai_model: data.ai_model || null,
+    ai_called: data.ai_called || false,
+    ai_success: data.ai_success || false,
+    ai_error: data.ai_error || null,
     valor_invalido_detectado: data.valor_invalido_detectado || false,
     resposta_semantica_invalida: data.resposta_semantica_invalida || false,
     saida_segura_invalida_detectada: data.saida_segura_invalida_detectada || false,
@@ -528,6 +533,59 @@ function App() {
     }
   };
 
+  const handleSimulateBrokenPromise = async () => {
+    const clientAtSend = selectedClient;
+    if (!clientAtSend || chatState === 'typing') return { ok: false };
+
+    const myConvId = conversationIdRef.current;
+
+    if (activeMessageRef.current) activeMessageRef.current.abort();
+    const msgController = new AbortController();
+    activeMessageRef.current = msgController;
+
+    const divider = {
+      id: `divider-promise-${Date.now()}`,
+      role: 'divider',
+      content: '— data combinada passou —',
+    };
+    setChatMessages((cur) => [...cur, divider]);
+    setChatState('typing');
+    setChatBanner(`Retomando promessa quebrada de ${clientAtSend.name}...`);
+
+    try {
+      const result = await sendChatMessageToN8n('', clientAtSend, {
+        simulated_broken_promise: true,
+      }, msgController.signal, sessionSeedRef.current);
+      if (conversationIdRef.current !== myConvId) return;
+
+      const assistantMessage = {
+        id: `assistant-${Date.now()}`,
+        role: 'assistant',
+        content: result.reply,
+        usou_fallback: result.stateData?.usou_fallback || false,
+        safeFallback: result.stateData?.saida_segura_invalida_detectada || false,
+        isRateLimited: result.isRateLimited || false,
+      };
+      setChatMessages((cur) => [...cur, assistantMessage]);
+      setChatState('idle');
+      if (result.stateData) setAiState(result.stateData);
+      setChatBanner(`PraxUs retomou a promessa de ${clientAtSend.name}.`);
+      return { ok: true, result };
+    } catch (error) {
+      if (error.name === 'AbortError') return { ok: false, aborted: true };
+      const fallback = {
+        id: `assistant-error-${Date.now()}`,
+        role: 'assistant',
+        content: 'Falha ao retomar a promessa. Tente novamente.',
+        isError: true,
+      };
+      setChatMessages((cur) => [...cur, fallback]);
+      setChatState('error');
+      setChatBanner(error instanceof Error ? error.message : 'Falha na retomada de promessa.');
+      return { ok: false, error };
+    }
+  };
+
   const handleRunQuickSim = async (clientId) => {
     if (quickSimState === 'running' || executionState === 'loading') return;
 
@@ -586,7 +644,7 @@ function App() {
 
   const handleResetWithPromise = () => {
     if (!selectedClient) return;
-    handleStartFlows(selectedClient.id, { simulated_broken_promise: true });
+    handleSimulateBrokenPromise();
   };
 
   const heroSection = (
