@@ -345,7 +345,7 @@ export function HeroSection({
           <p>PraxUs AI. Cobrança adaptativa, preditiva e automatizada para operações de alta exigência.</p>
           <a
             className="dashboard-link-cta dashboard-link-button inline-flex items-center gap-2 font-inter text-sm font-medium text-white"
-            href="https://praxus-ai-dashboard.vercel.app"
+            href="https://dashboard-praxusai.vercel.app"
             rel="noreferrer"
             target="_blank"
           >
