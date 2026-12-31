@@ -1,8 +1,8 @@
 # PraxUs — Landing page da plataforma de cobrança adaptativa
 
-A PraxUs AI propõe adaptar a abordagem de cobrança ao perfil de cada cliente. Esta página apresenta a proposta a gestores de cobrança e oferece dois caminhos para explorar o protótipo: acompanhar a operação no painel ou experimentar uma conversa de negociação.
+A PraxUs AI propõe adaptar a abordagem de cobrança ao perfil de cada cliente. Nesta página, apresentamos a proposta a gestores de cobrança e oferecemos dois caminhos para explorar o protótipo: acompanhar a operação no painel ou experimentar uma conversa de negociação.
 
-A equipe desenvolveu o projeto no **Innovation Fest**, organizado pelo **ENIAC Lab** e pela **Sinc Finance**. A PraxUs conquistou o **2º lugar entre sete equipes**.
+Desenvolvemos o projeto no **Innovation Fest**, organizado pelo **ENIAC Lab** e pela **Sinc Finance**. Conquistamos o **2º lugar entre sete equipes**.
 
 [Acessar a landing page](https://praxusai.vercel.app/)
 
